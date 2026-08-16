@@ -1,0 +1,18 @@
+name,position,parent_aa,mutant_aa,tier,rationale
+wt,,,,reference,unmutated parent catalytic domain
+A_N210P,210,N,P,candidate,designs 99% + all 3 crystals; parent is the outlier
+A_V320A,320,V,A,candidate,designs 95% + all 3 crystals
+A_S235T,235,S,T,candidate,designs 94% + all 3 crystals
+A_R39K,39,R,K,candidate,designs 89% + all 3 crystals; conservative basic swap
+B_F170P,170,F,P,model_vs_family,designs 98% say P; all crystals F; F170 stacks the nicotinamide
+B_H50Y,50,H,Y,model_vs_family,designs 97% say Y; all crystals H
+B_V202L,202,V,L,model_vs_family,designs 97% say L; all crystals V
+B_I237V,237,I,V,model_vs_family,designs 98% say V; all crystals I
+D_E174A,174,E,A,disruptive,conserved Glu at the flavin face
+D_H50A,50,H,A,disruptive,"conserved His, flavin face"
+D_F170A,170,F,A,disruptive,removes the nicotinamide stacking platform
+D_T171A,171,T,A,disruptive,GSGFTG NAD motif
+D_G167A,167,G,A,disruptive,Rossmann glycine - should abolish dinucleotide binding
+N_L300A,300,L,A,neutral,"non-contact position, alanine swap"
+N_K250A,250,K,A,neutral,"non-contact position, alanine swap"
+N_H140A,140,H,A,neutral,"non-contact position, alanine swap"

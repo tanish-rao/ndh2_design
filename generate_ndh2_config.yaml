@@ -1,0 +1,23 @@
+# Minimal GenSLM generation config for NDH-2
+# Paths should be absolute or relative to where you run the generation script
+
+# Checkpoint to load: use the NDH-2 fine-tuned checkpoint (HuggingFace format)
+load_pt_checkpoint: /resnick/groups/shapirolab/trao2/ndh2_design/ndh2_genslm_checkpoints/checkpoint-9000/pytorch_model.bin
+
+# Model configuration (HuggingFace config json)
+model_config_json: /resnick/groups/shapirolab/trao2/ndh2_design/ndh2_genslm_checkpoints/checkpoint-9000/config.json
+
+# Tokenizer (default codon wordlevel)
+tokenizer_file: /resnick/groups/shapirolab/trao2/GenSLM-TrpB/models/genslm/tokenizer_files/codon_wordlevel_100vocab.json
+
+# Data paths (for context; not used during generation)
+train_file: /resnick/groups/shapirolab/trao2/ndh2_ref/ref_close_firmicutes_len350-800_dedup.fasta
+val_file:   /resnick/groups/shapirolab/trao2/ndh2_ref/ref_broad_bacteria_len350-800_dedup.fasta
+test_file:  /resnick/groups/shapirolab/trao2/ndh2_ref/seed_Lplantarum_ndh2.fasta
+
+# Generation settings
+block_size: 512
+kmer_size: 3
+
+# Optional: disable BLAST during generation
+enable_blast: false

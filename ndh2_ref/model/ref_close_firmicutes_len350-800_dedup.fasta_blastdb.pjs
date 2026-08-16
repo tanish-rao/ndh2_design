@@ -1,0 +1,24 @@
+{
+  "version": "1.2",
+  "dbname": "ref_close_firmicutes_len350-800_dedup.fasta_blastdb",
+  "dbtype": "Protein",
+  "db-version": 5,
+  "description": "ndh2_ref/model/ref_close_firmicutes_len350-800_dedup.fasta",
+  "number-of-letters": 205218,
+  "number-of-sequences": 447,
+  "last-updated": "2026-07-03T11:56:00",
+  "number-of-volumes": 1,
+  "bytes-total": 375579,
+  "bytes-to-cache": 209426,
+  "files": [
+    "ref_close_firmicutes_len350-800_dedup.fasta_blastdb.pdb",
+    "ref_close_firmicutes_len350-800_dedup.fasta_blastdb.phr",
+    "ref_close_firmicutes_len350-800_dedup.fasta_blastdb.pin",
+    "ref_close_firmicutes_len350-800_dedup.fasta_blastdb.pog",
+    "ref_close_firmicutes_len350-800_dedup.fasta_blastdb.pos",
+    "ref_close_firmicutes_len350-800_dedup.fasta_blastdb.pot",
+    "ref_close_firmicutes_len350-800_dedup.fasta_blastdb.psq",
+    "ref_close_firmicutes_len350-800_dedup.fasta_blastdb.ptf",
+    "ref_close_firmicutes_len350-800_dedup.fasta_blastdb.pto"
+  ]
+}

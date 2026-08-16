@@ -1,5 +1,10 @@
 # NDH2 Design: End-to-End Pipeline
 
+> **READ FIRST: [WHICH_FILES_ARE_VALID.md](./WHICH_FILES_ARE_VALID.md)** —
+> results produced before 2026-08-03 are superseded. Tiers 3, 6 and 7 were
+> rebuilt; see also `filter_outputs/tier6_docking/TIER6_REBUILD.md` and
+> `filter_outputs/tier7_dft/TIER7_REBUILD.md`.
+
 This repository contains an end-to-end pipeline for curating NDH-2 homologs, training a sequence language model, generating candidate sequences focused on the catalytic domain, and filtering candidates through a multi-tier screening workflow to identify high-confidence, diverse designs suitable for downstream analysis and fine-tuning.
 
 ## Pipeline at a Glance

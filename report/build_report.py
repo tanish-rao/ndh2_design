@@ -1,0 +1,453 @@
+"""Build the NDH-2 project report PDF (preliminary-paper format)."""
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_JUSTIFY, TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.platypus import (BaseDocTemplate, Frame, PageTemplate, Paragraph,
+                                Spacer, Table, TableStyle, KeepTogether)
+
+OUT = "report/NDH2_project_report.pdf"
+ACCENT = colors.HexColor("#1a3d5c")
+MUTED = colors.HexColor("#5a6a75")
+RULE = colors.HexColor("#c8d2d9")
+BAD = colors.HexColor("#8c2f2f")
+GOOD = colors.HexColor("#1f5e3a")
+
+ss = getSampleStyleSheet()
+S = {
+    "title": ParagraphStyle("t", parent=ss["Title"], fontName="Times-Bold",
+                            fontSize=17, leading=21, textColor=ACCENT, spaceAfter=4),
+    "sub": ParagraphStyle("sub", parent=ss["Normal"], fontName="Times-Italic",
+                          fontSize=10.5, leading=14, alignment=TA_CENTER,
+                          textColor=MUTED, spaceAfter=14),
+    "h1": ParagraphStyle("h1", parent=ss["Heading1"], fontName="Times-Bold",
+                         fontSize=12.5, leading=15, textColor=ACCENT,
+                         spaceBefore=13, spaceAfter=5),
+    "h2": ParagraphStyle("h2", parent=ss["Heading2"], fontName="Times-Bold",
+                         fontSize=10.5, leading=13, textColor=colors.black,
+                         spaceBefore=9, spaceAfter=3),
+    "body": ParagraphStyle("b", parent=ss["Normal"], fontName="Times-Roman",
+                           fontSize=9.4, leading=13, alignment=TA_JUSTIFY,
+                           spaceAfter=5),
+    "abstract": ParagraphStyle("ab", parent=ss["Normal"], fontName="Times-Roman",
+                               fontSize=9.2, leading=12.6, alignment=TA_JUSTIFY,
+                               leftIndent=8, rightIndent=8, spaceAfter=5),
+    "cap": ParagraphStyle("cap", parent=ss["Normal"], fontName="Times-Italic",
+                          fontSize=8.2, leading=10.5, textColor=MUTED,
+                          spaceBefore=2, spaceAfter=9),
+    "cell": ParagraphStyle("c", parent=ss["Normal"], fontName="Times-Roman",
+                           fontSize=8.1, leading=10),
+    "cellb": ParagraphStyle("cb", parent=ss["Normal"], fontName="Times-Bold",
+                            fontSize=8.1, leading=10),
+    "mono": ParagraphStyle("m", parent=ss["Normal"], fontName="Courier",
+                           fontSize=7.6, leading=9.6, textColor=colors.HexColor("#20303a")),
+}
+
+
+def P(text, style="body"):
+    return Paragraph(text, S[style])
+
+
+def table(rows, widths, header=True, align=None):
+    data = []
+    for i, row in enumerate(rows):
+        style = "cellb" if (header and i == 0) else "cell"
+        data.append([Paragraph(str(c), S[style]) for c in row])
+    t = Table(data, colWidths=widths, hAlign="LEFT", repeatRows=1 if header else 0)
+    cmds = [
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("TOPPADDING", (0, 0), (-1, -1), 2.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("LINEBELOW", (0, 0), (-1, 0), 0.7, ACCENT),
+        ("LINEBELOW", (0, 1), (-1, -2), 0.25, RULE),
+        ("LINEBELOW", (0, -1), (-1, -1), 0.7, ACCENT),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#eef3f6")),
+    ]
+    if align:
+        for col, a in align.items():
+            cmds.append(("ALIGN", (col, 0), (col, -1), a))
+    t.setStyle(TableStyle(cmds))
+    return t
+
+
+def on_page(canvas, doc):
+    canvas.saveState()
+    canvas.setFont("Times-Italic", 7.5)
+    canvas.setFillColor(MUTED)
+    canvas.drawString(20 * mm, 12 * mm,
+                      "NDH-2 computational design - methodological audit and revised pipeline")
+    canvas.drawRightString(190 * mm, 12 * mm, f"{doc.page}")
+    canvas.setStrokeColor(RULE)
+    canvas.setLineWidth(0.4)
+    canvas.line(20 * mm, 15 * mm, 190 * mm, 15 * mm)
+    canvas.restoreState()
+
+
+story = []
+A = story.append
+
+# ----------------------------------------------------------------- title
+A(P("Computational Design of Type II NADH Dehydrogenase Variants:<br/>"
+    "A Methodological Audit and Revised Pipeline", "title"))
+A(P("Shapiro Lab, Resnick Group &nbsp;|&nbsp; Preliminary report, August 2026<br/>"
+    "Parent enzyme: NDH-2 from <i>Lactiplantibacillus plantarum</i> WCFS1 (UniProt F9UMN7, 636 aa)", "sub"))
+
+# ----------------------------------------------------------------- abstract
+A(P("<b>Abstract</b>", "h1"))
+A(P(
+    "A generative sequence model was used to design candidate Type II NADH dehydrogenase (NDH-2) "
+    "enzymes, and a seven-tier computational pipeline was built to filter them. An audit of that "
+    "pipeline identified <b>six independent methodological defects</b>, each of which invalidated the "
+    "quantitative results built on it: protein structures were generated by a model that produced the "
+    "wrong fold (30 A Ca RMSD from two agreeing references); the molecular docking box was centred on "
+    "the protein centroid rather than the active site, 16.5 A away; the density-functional tier reported "
+    "an ORCA level-shift artifact (2.7211 eV = 0.1 Hartree) in 31 of 58 runs, all of which passed a "
+    "2.0 eV threshold; NADH docked reversed end-for-end even against a crystal structure; docking scores "
+    "were 91% side-chain rotamer artifact; and quinone binding could not be scored by any of four methods "
+    "attempted. The pipeline was rebuilt around AlphaFold3-class co-folding (Boltz-2), validated blind "
+    "against four experimental NDH-2 crystal structures, reproducing crystallographic ligand positions to "
+    "0.21-0.48 A and the catalytic C4-N5 distance to 0.01 A. Of 10,743 generated sequences, 656 survive "
+    "as computationally plausible: they fold as NDH-2, co-fold with FAD and NADH in correct catalytic "
+    "geometry, and conserve constrained catalytic residues at twice the background substitution rate. "
+    "<b>They cannot be ranked</b> - signal-to-noise is approximately 1.5 on every metric tested, and a "
+    "mutational scan failed to detect 4 of 5 known-lethal substitutions. A multiple sequence alignment of "
+    "11,046 natural homologs, which depends on no predicted structure, identified consensus positions at "
+    "which the parent carries a minority residue. A 12-construct point-mutation panel is proposed, "
+    "comprising six consensus mutations, three catalytic-site mutations, and two assay-calibration "
+    "controls whose experimental behaviour will bound where computation can be trusted.", "abstract"))
+
+# ----------------------------------------------------------------- 1
+A(P("1.  Background and scope", "h1"))
+A(P(
+    "NDH-2 is a membrane-associated flavoenzyme that oxidises NADH and reduces quinone. Catalysis proceeds "
+    "in two steps: a hydride transfers from the nicotinamide C4 of NADH to the isoalloxazine N5 of a bound "
+    "FAD cofactor, and the reduced flavin subsequently passes electrons to a quinone bound on the opposite "
+    "face of the ring. The enzyme is of interest both as an antimicrobial target and as a component for "
+    "metabolic engineering.", "body"))
+A(P(
+    "A GenSLM codon language model was fine-tuned on NDH-2 homolog CDS data and used to generate 10,743 "
+    "candidate sequences. These were passed through a seven-tier filter: length, BLAST similarity, ESMFold "
+    "pLDDT, membrane topology, sequence clustering, molecular docking of NADH and DHNA, and density "
+    "functional theory on the binding site. The present work audits that pipeline, rebuilds the parts that "
+    "failed, and defines what can and cannot be concluded.", "body"))
+
+# ----------------------------------------------------------------- 2
+A(P("2.  Methodological defects identified", "h1"))
+A(P(
+    "Each defect below was established against an external reference or a negative control, not by "
+    "inspection. Together they invalidate every quantitative result the pipeline produced before this audit.", "body"))
+
+A(table([
+    ["ID", "Defect", "Evidence", "Invalidated"],
+    ["D1", "Structure prediction used <font face='Courier' size='7'>esmfold_structure_module_only_150M</font>, not ESMFold",
+     "Parent fold 30.6 A Ca RMSD from a template-built model; ESMFold v1 agrees with that model to 5.1 A. "
+     "Mean pLDDT 50.8 (max 58.8) vs 68.7 (max 87.9) on re-folding. Models contain steric clashes and chain breaks.",
+     "All structures, hence docking, DFT, topology, and Tier 3 selection"],
+    ["D2", "Docking box centred on the whole-protein centroid",
+     "In the parent holo structure the flavin lies <b>16.5 A</b> from the centroid; a 25 A box reaches only "
+     "12.5 A. 16 of 128 candidates returned positive (clashing) energies recorded as affinities.",
+     "All Tier 6 scores and the parent benchmark"],
+    ["D3", "DFT reported an ORCA level-shift artifact",
+     "31 of 58 runs gave a HOMO-LUMO gap of exactly <b>0.100000 Hartree (2.7211 eV)</b>, above the 2.0 eV "
+     "pass threshold. QM regions were disconnected atoms without hydrogens, charge fixed at 0, multiplicity guessed.",
+     "All Tier 7 gaps and the 13-sequence shortlist"],
+    ["D4", "NADH docked reversed end-for-end",
+     "Against crystal 5KMR with FAD retained and NAD removed, Vina placed the adenine <b>1.49 A</b> from the "
+     "true nicotinamide position; the reactive C4 landed <b>12.81 A</b> from truth.",
+     "All NADH docking, irrecoverable by box or receptor changes"],
+    ["D5", "Docking scores were side-chain rotamer artifact",
+     "Ablating pocket side chains to alanine collapsed the score spread from <b>37.45</b> to <b>3.25</b> kcal/mol. "
+     "The parent enzyme scored +12.09, below 245 of 248 designs, because Phe170 was predicted rotated into the site.",
+     "All docking-based ranking; also rules out flexible-receptor and OpenMM remedies"],
+    ["D6", "Quinone binding unscoreable by any method",
+     "Boltz affinity head inverted (shuffled decoys scored better than crystal enzymes); Vina inverted "
+     "(-7.36 vs -6.77); the two methods disagreed on placement by <b>14.8 A</b> mean.",
+     "All quinone/DHNA scoring"],
+], [10 * mm, 40 * mm, 62 * mm, 44 * mm]))
+A(P("Table 1.  The six defects, the evidence establishing each, and its scope. D2 also affects the parent "
+    "benchmark, since <font face='Courier' size='7'>redock_parent_nadh_dhna.py</font> uses the same centroid box.", "cap"))
+
+A(P("2.1  A common failure mode", "h2"))
+A(P(
+    "Every defect shares a shape: a number that appeared to be a result because it was never checked against "
+    "something known to be wrong. The 2.7211 eV gap, the +29 kcal/mol docking scores, and 245 of 248 designs "
+    "outscoring a functional enzyme would each have been caught within minutes by a negative control. No such "
+    "control existed anywhere in the original pipeline.", "body"))
+
+# ----------------------------------------------------------------- 3
+A(P("3.  Revised pipeline", "h1"))
+A(P(
+    "Tiers 3, 6 and 7 were replaced. Structure prediction moved to full ESMFold v1; docking and DFT were "
+    "replaced entirely by AlphaFold3-class co-folding of the protein with FAD and NADH simultaneously "
+    "(Boltz-2, 2.2.1). Co-folding removes the root cause of D5: the model places side chains with ligands "
+    "present, so the apo-rotamer artifact never arises.", "body"))
+
+A(table([
+    ["Tier", "Status", "Method", "Count"],
+    ["Generation", "valid", "GenSLM fine-tune, codon pre-clean", "10,743"],
+    ["1  Length", "valid", "350-800 aa", "9,699"],
+    ["2  BLAST", "valid, caveat", "30-90% identity (no coverage requirement)", "1,443"],
+    ["3  pLDDT", "<b>rebuilt</b>", "ESMFold v1, catalytic-domain pLDDT >= 80", "774"],
+    ["4  Topology", "not run", "TM helices lie in the appended linker", "-"],
+    ["5  Clustering", "<b>rebuilt</b>", "CD-HIT 90% identity (was 70%)", "<b>658</b>"],
+    ["6+7", "<b>replaced</b>", "Boltz-2 co-folding, protein + FAD + NADH", "679 complexes"],
+], [22 * mm, 24 * mm, 78 * mm, 32 * mm]))
+A(P("Table 2.  The revised pipeline. Tier 5 at the inherited 70% identity collapsed 885 candidates to 20, "
+    "merging genuinely distinct designs; 90% removes only near-duplicates.", "cap"))
+
+A(P("3.1  Blind validation against crystallography", "h2"))
+A(P(
+    "Four experimental NDH-2 structures were used as external ground truth: 4NWZ and 5KMR "
+    "(<i>Caldalkalibacillus thermarum</i>), 5NA1 and 5NA4 (<i>Staphylococcus aureus</i>). 5KMR contains both "
+    "FAD and NAD<super>+</super>, giving the catalytic geometry directly: C4N-N5 = 3.18 A, ring angle 16.3 deg.", "body"))
+
+A(table([
+    ["Test", "Metric", "Result"],
+    ["Superposition-based FAD transfer into 4NWZ (different organism, 33% identity)",
+     "Isoalloxazine RMSD vs crystal", "<b>0.31 A</b>"],
+    ["Boltz-2 co-folding of 5KMR sequence, blind",
+     "FAD isoalloxazine / NAD nicotinamide RMSD", "<b>0.21 A / 0.48 A</b>"],
+    ["Boltz-2, same", "C4N-N5 distance (crystal 3.18 A)", "<b>3.19 A</b>"],
+    ["Vina docking, same structure", "Nicotinamide RMSD", "<font color='#8c2f2f'><b>10.69 A</b></font>"],
+    ["Boltz-2 on the parent (no experimental structure exists)",
+     "C4N-N5 / ring angle", "<b>3.19 A / 14.2 deg</b>"],
+], [70 * mm, 46 * mm, 40 * mm]))
+A(P("Table 3.  Blind tests. The parent has no crystal structure, so its prediction cannot be memorised; it "
+    "nonetheless reconstructs the catalytic geometry. Phe170, which the apo ESMFold model placed 1.89 A from "
+    "the nicotinamide (the D5 artifact), sits at 3.25 A when co-folded with substrate present.", "cap"))
+
+A(P("3.2  Negative controls", "h2"))
+A(P(
+    "Twelve shuffled sequences of identical amino acid composition were included in every production run. "
+    "This is the control absent from the original pipeline.", "body"))
+
+A(table([
+    ["Group", "n", "ligand_iptm", "C4-N5 median", "Affinity", "P(bind)"],
+    ["Designs", "656", "0.944", "<b>3.17 A</b>", "-1.902", "0.921"],
+    ["Parent", "1", "0.958", "3.06 A", "-2.262", "0.970"],
+    ["Crystal NDH-2", "3", "0.971", "3.16 A", "-1.776", "0.953"],
+    ["<b>Shuffled decoys</b>", "12", "<font color='#8c2f2f'><b>0.321</b></font>", "3.93 A",
+     "<font color='#8c2f2f'><b>+0.220</b></font>", "0.474"],
+], [36 * mm, 14 * mm, 26 * mm, 28 * mm, 24 * mm, 22 * mm]))
+A(P("Table 4.  Complete separation of real sequences from composition-matched shuffles on every axis. "
+    "Designs reproduce the crystallographic catalytic distance to 0.01 A.", "cap"))
+
+# ----------------------------------------------------------------- 4
+A(P("4.  What could not be established", "h1"))
+
+A(P("4.1  Candidates cannot be ranked", "h2"))
+A(P(
+    "Three independent seeds on twelve inputs quantified run-to-run noise. Between-design variation is "
+    "barely larger than the noise itself.", "body"))
+A(table([
+    ["Metric", "Across-seed noise", "Across-design spread", "Signal / noise"],
+    ["ligand_iptm", "0.009", "sd 0.014", "<b>1.5</b>"],
+    ["Predicted affinity", "0.166", "sd 0.273", "<b>1.6</b>"],
+], [42 * mm, 34 * mm, 40 * mm, 30 * mm]))
+A(P("Table 5.  Single-prediction ranking is not supportable. Averaging over k seeds reduces noise as the "
+    "square root of k; five seeds would give S/N of about 3.7, sufficient for coarse binning only.", "cap"))
+
+A(P("4.2  Mutation effects cannot be predicted", "h2"))
+A(P(
+    "A 17-construct panel of parent point mutants was co-folded with three seeds. Of five mutations expected "
+    "to abolish function, only one produced a detectable change.", "body"))
+A(table([
+    ["Construct", "Expectation", "Delta ligand_iptm", "Delta C4-N5"],
+    ["E174A  (conserved Glu, flavin face)", "abolish", "-0.013", "<b>+3.42 A</b>"],
+    ["F170A  (nicotinamide stacking)", "abolish", "-0.005", "+0.38 A"],
+    ["<b>G167A  (Rossmann motif Gly)</b>", "abolish", "-0.004", "<font color='#8c2f2f'><b>-0.01 A</b></font>"],
+    ["H50A  (conserved His)", "abolish", "+0.000", "<font color='#8c2f2f'>-0.03 A</font>"],
+    ["T171A  (GSGFTG motif)", "abolish", "-0.001", "<font color='#8c2f2f'>-0.02 A</font>"],
+    ["Neutral surface controls (mean, n=3)", "no effect", "-0.001", "-0.01 A"],
+], [58 * mm, 24 * mm, 32 * mm, 30 * mm]))
+A(P("Table 6.  G167A removes the first glycine of the GSGFTG Rossmann motif - a textbook abolition of "
+    "dinucleotide binding - and registers a 0.01 A change, indistinguishable from a surface alanine swap. "
+    "The readout has low sensitivity, so a mutation 'looking fine' carries almost no information.", "cap"))
+
+A(P("4.3  Quinone binding", "h2"))
+A(P(
+    "Four approaches were attempted and all failed the same negative control (D6). Both scoring functions "
+    "reward contact density (affinity versus contacts, r = -0.57). A misfolded shuffled protein buries DHNA "
+    "in about 133 contacts; a real quinone site makes 61-73, because the site must remain shallow and "
+    "solvent-exposed for electron transfer and product release. Enclosure predicts affinity for drug-like "
+    "molecules and is the wrong objective for a redox cofactor site. This is why NADH, at 665 Da in a deep "
+    "dinucleotide cleft, was handled correctly while DHNA at 204 Da was not.", "body"))
+
+# ----------------------------------------------------------------- 5
+A(P("5.  Training data audit", "h1"))
+A(P(
+    "All 2,271 training sequences were scored against criteria independent of the acquisition pipeline's own "
+    "HMM: Rossmann motif presence and position, plus identity and coverage against five verified NDH-2 "
+    "sequences (the parent and four crystal structures).", "body"))
+A(table([
+    ["Source", "n", "confident", "probable", "questionable", "likely not NDH-2"],
+    ["balanced", "1,081", "<b>591 (55%)</b>", "184", "295", "11"],
+    ["strict_hmm", "1,190", "<font color='#8c2f2f'><b>300 (25%)</b></font>", "156",
+     "<font color='#8c2f2f'><b>670 (56%)</b></font>", "64"],
+    ["<b>total</b>", "<b>2,271</b>", "891", "340", "965", "75"],
+], [28 * mm, 18 * mm, 26 * mm, 22 * mm, 26 * mm, 30 * mm]))
+A(P("Table 7.  The strictly-screened half is the more contaminated one. Cause: in "
+    "<font face='Courier' size='7'>run_hmmer_screen.sh</font> the confirming HMM is built from the same "
+    "fetched set it screens, so contamination is modelled and then confirmed; the allowlist also applies no "
+    "bit-score cutoff. Corroborated independently - six of seven strict_hmm sequences used as positive "
+    "controls placed FAD at the protein centroid (4.4-4.7 A) rather than in a buried pocket (12.6 A).", "cap"))
+A(P(
+    "Retraining was considered and is <b>not</b> recommended on current evidence: the generated candidates are "
+    "cleaner than their training data (46 of 60 carry both Rossmann motifs, versus 60.3% of training "
+    "sequences), and they co-fold at the crystallographic catalytic distance. The model appears to have "
+    "learned the dominant signal rather than the contamination. Should the set be expanded, the HMM must be "
+    "seeded from a curated external reference and a score cutoff applied.", "body"))
+
+# ----------------------------------------------------------------- 6
+A(P("6.  Sequence-based analysis and the proposed experiment", "h1"))
+A(P(
+    "Since every structure-dependent metric failed, the analysis was moved to multiple sequence alignment "
+    "statistics, which predict nothing and instead count real sequences under real selection. The alignment "
+    "generated for the parent during co-folding contains <b>11,046 NDH-2 homologs</b>; 403 of 636 positions "
+    "have adequate coverage.", "body"))
+A(P(
+    "Consensus mutagenesis identifies positions where the parent carries a minority residue against a strong "
+    "family preference. Twenty-six such positions were found, of which eighteen are independently corroborated "
+    "by convergence among the 656 generated designs. The designs therefore acted as a filter as well as "
+    "evidence, but could only remove candidates, never add one the alignment did not already support.", "body"))
+
+A(table([
+    ["Mutation", "MSA consensus", "Parent freq", "Homologs", "Designs", "Crystals"],
+    ["<b>A354G</b>", "<b>95%</b>", "1.1%", "8,071", "88%", "G G G"],
+    ["I209L", "83%", "4.7%", "9,848", "93%", "L L L"],
+    ["G148A", "81%", "7.2%", "9,626", "99%", "F F Y"],
+    ["G333N", "82%", "1.2%", "8,296", "<font color='#8c2f2f'>disagree</font>", "A A R"],
+    ["M224L", "80%", "12.6%", "9,846", "88%", "L L L"],
+    ["T19A", "71%", "10.1%", "9,267", "86%", "A A V"],
+    ["<b>S108A</b> (catalytic)", "65%", "7.8%", "9,924", "97%", "G G A"],
+    ["<b>D357V</b> (catalytic)", "57%", "0.5%", "8,057", "-", "-"],
+    ["<b>V356M</b> (catalytic)", "62%", "12.7%", "8,055", "-", "-"],
+], [34 * mm, 24 * mm, 22 * mm, 22 * mm, 22 * mm, 22 * mm]))
+A(P("Table 8.  Proposed consensus and catalytic-site mutations. A354G is supported by four independent "
+    "sources. G333N is included deliberately despite design disagreement: it isolates evolutionary evidence "
+    "from model evidence, and so measures what the generative model contributes beyond sequence statistics. "
+    "The alignment also <i>removed</i> two earlier candidates - V320A and R39K - at which the parent proved to "
+    "be consensus across 10,000 homologs despite three crystal structures suggesting otherwise.", "cap"))
+
+A(P("6.1  Assay controls", "h2"))
+A(P(
+    "Two constructs are included that are expected to abolish activity. E174 is glutamate in 98% of homologs "
+    "and G167 is glycine in 100%; the parent already carries the family-optimal residue at both, so neither "
+    "is a consensus candidate. Alanine substitution removes a side chain without perturbing backbone "
+    "behaviour; G167A is the converse experiment, adding a methyl group where the Rossmann motif tolerates "
+    "none. These define the assay floor. Critically, the computation detects E174A and is <b>blind</b> to "
+    "G167A, so the pair simultaneously calibrates the assay and bounds where prediction can be trusted.", "body"))
+
+A(P("6.2  Whole-cell readout", "h2"))
+A(P(
+    "The panel is intended for a whole-cell assay, in which signal is the product of expression level, "
+    "folding efficiency and specific activity. Normalisation to enzyme abundance is therefore required before "
+    "any construct can be called better or worse. Consensus mutations predominantly improve stability and "
+    "expression rather than turnover, so they may register strongly for reasons unrelated to catalysis; the "
+    "three catalytic-site mutations are where a specific-activity change would appear. <i>Escherichia coli</i> "
+    "carries endogenous <font face='Courier' size='7'>ndh</font> and <font face='Courier' size='7'>nuo</font>, "
+    "so an <font face='Courier' size='7'>ndh</font>-minus <font face='Courier' size='7'>nuo</font>-minus host "
+    "is advised. All twelve mutations lie between positions 19 and 357, entirely within the soluble catalytic "
+    "domain, so membrane localisation is uniform across the panel.", "body"))
+
+# ----------------------------------------------------------------- 7
+A(P("7.  Conclusions", "h1"))
+A(P(
+    "<b>What holds.</b> 656 designs fold as NDH-2 (catalytic pLDDT 81, versus 89 for natural enzymes and 23 "
+    "for shuffles), co-fold with FAD and NADH at a median C4-N5 of 3.17 A against a crystallographic 3.18 A, "
+    "place NADH on the correct flavin face in 655 of 656 cases, and conserve constrained catalytic residues at "
+    "twice the background rate. Each of these claims survived a negative control.", "body"))
+A(P(
+    "<b>What does not.</b> No computational metric tested can rank the candidates against one another, "
+    "establish that any design outperforms the parent, assess quinone binding, or predict the effect of a "
+    "point mutation. These are not gaps that further computation closes: the mutational scan failed to detect "
+    "a known-lethal substitution, and the ablation experiment showed that flexible-side-chain or "
+    "molecular-mechanics refinement would converge every score onto a 3.25 kcal/mol band.", "body"))
+A(P(
+    "<b>Where this leaves the project.</b> The pipeline can now state that a candidate is plausible, with "
+    "validated evidence. It cannot state that one candidate is better than another. The binding constraint is "
+    "no longer computational but experimental: nothing has been synthesised or assayed, so no metric has ever "
+    "been calibrated against measurement. The proposed 12-construct panel is the cheapest route to that "
+    "calibration, and its results would determine whether the 656 designs merit synthesis.", "body"))
+
+A(P("8.  Data and code", "h1"))
+A(table([
+    ["Artifact", "Location"],
+    ["Full provenance: six defects, valid and invalid outputs, environment notes",
+     "<font face='Courier' size='7'>WHICH_FILES_ARE_VALID.md</font>"],
+    ["Recommended experiment, whole-cell guidance, expected outcomes",
+     "<font face='Courier' size='7'>EXPERIMENTAL_PANEL.md</font>"],
+    ["ESMFold v1 structures (1,444)", "<font face='Courier' size='7'>filter_outputs/pipeline_results/tier3_structures_v1/</font>"],
+    ["Co-folded complexes, protein + FAD + NADH (679)", "<font face='Courier' size='7'>boltz_production/out_chunk_*/</font>"],
+    ["Co-folded complexes, protein + FAD + DHNA (681)", "<font face='Courier' size='7'>boltz_dhna/out_chunk_*/</font>"],
+    ["Mutation panel, 3 seeds", "<font face='Courier' size='7'>boltz_mutants/results_seed{11,22,33}/</font>"],
+    ["MSA consensus analysis", "<font face='Courier' size='7'>acquire_homologs/msa_consensus_sites.py</font>"],
+    ["Training-set audit", "<font face='Courier' size='7'>acquire_homologs/audit_training_data.py</font>"],
+    ["Mutagenesis primers", "<font face='Courier' size='7'>primer_design/sdm_primers.csv</font>"],
+    ["Experimental reference structures", "<font face='Courier' size='7'>reference_structures/{4NWZ,5KMR,5NA1,5NA4}.pdb</font>"],
+], [72 * mm, 84 * mm]))
+
+A(P("Software: ESMFold v1 (esm 2.0.1); Boltz-2 2.2.1; AutoDock Vina (Python bindings); ORCA 6.1.0; "
+    "CD-HIT; HMMER 3.3.2; RDKit 2023.03.2; Biopython 1.79; PDBFixer/OpenMM 7.5.1. "
+    "Structures 4NWZ, 5KMR, 5NA1 and 5NA4 from the RCSB PDB. Note that 4NWZ, 5KMR and 5NA1 predate the "
+    "Boltz-2 training cutoff and may be memorised; the parent prediction, for which no experimental "
+    "structure exists, is the honest generalisation test.", "cap"))
+
+
+# ----------------------------------------------------------------- appendix
+from reportlab.platypus import PageBreak
+A(PageBreak())
+A(P("Appendix A.  Site-directed mutagenesis primers", "h1"))
+A(P(
+    "<b>Template caveat.</b> These primers are designed against the <b>native</b> "
+    "<i>L. plantarum</i> WCFS1 <font face='Courier' size='7'>ndh2</font> CDS "
+    "(EMBL AL935263 / CCC78476.1, 1,911 nt), which was fetched and verified to translate exactly to the "
+    "parent protein. If the expression construct is a <b>codon-optimised synthetic gene</b> - usual for "
+    "heterologous expression in <i>E. coli</i> - the nucleotide sequence will differ substantially despite an "
+    "identical protein, and <b>these primers will not anneal</b>. Regenerate against the actual construct "
+    "using <font face='Courier' size='7'>primer_design/design_sdm_primers.py --template</font>; the script "
+    "verifies the expected residue at each position and skips any mismatch.", "body"))
+A(P(
+    "Design follows the QuikChange convention: mutation centred with at least 12 matching bases flanking, "
+    "length 25-45 nt, Tm >= 78 C by Tm = 81.5 + 0.41(%GC) - 675/N - %mismatch, GC >= 40%, and a terminal G "
+    "or C where achievable. New codons are chosen for high <i>E. coli</i> usage and maximal difference from "
+    "the original, so sequencing confirmation is unambiguous.", "body"))
+
+import csv as _csv
+_rows = list(_csv.DictReader(open("primer_design/sdm_primers.csv")))
+_tier = {"A354G":"consensus","I209L":"consensus","G148A":"consensus","G333N":"consensus",
+         "M224L":"consensus","T19A":"consensus","S108A":"catalytic","D357V":"catalytic",
+         "V356M":"catalytic","E174A":"control","G167A":"control",
+         "H140A":"negative","V185A":"negative","T94A":"negative"}
+_data = [["Mutation", "Tier", "Codon", "Primer  5&#8242; &#8594; 3&#8242;", "nt", "Tm", "GC%"]]
+for r in _rows:
+    warn = "" if r["meets_criteria"] == "True" else " <font color='#8c2f2f'>*</font>"
+    mark = ("<br/><font size='6.6' color='#5a6a75'>screen: " + r["screening_marker"] + "</font>") \
+           if r["screening_marker"] != "-" else ""
+    _data.append([
+        "<b>" + r["mutation"] + "</b>" + warn,
+        _tier.get(r["mutation"], "-"),
+        "<font face='Courier' size='7'>" + r["codon_change"] + "</font>",
+        "<font face='Courier' size='6.8'>F  " + r["forward_primer"] + "<br/>R  "
+        + r["reverse_primer"] + "</font>" + mark,
+        r["length_nt"], r["tm_C"], r["gc_pct"],
+    ])
+A(table(_data, [17*mm, 17*mm, 19*mm, 82*mm, 8*mm, 10*mm, 11*mm]))
+A(P("Table A1.  Complementary primer pairs for all 15 constructs (12-construct panel plus the three "
+    "optional negative controls). <font color='#8c2f2f'>*</font> S108A reaches only Tm 70.6 C - the local "
+    "sequence is AT-rich and cannot meet the 78 C target at reasonable length; use a reduced annealing "
+    "temperature or a partially-overlapping primer design for that reaction alone. Two constructs gain or "
+    "lose a restriction site silently, allowing colonies to be screened by digest before sequencing.", "cap"))
+
+doc = BaseDocTemplate(OUT, pagesize=A4,
+                      leftMargin=20 * mm, rightMargin=20 * mm,
+                      topMargin=18 * mm, bottomMargin=20 * mm,
+                      title="NDH-2 Computational Design: Methodological Audit and Revised Pipeline",
+                      author="Shapiro Lab, Resnick Group")
+frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="f")
+doc.addPageTemplates([PageTemplate(id="main", frames=[frame], onPage=on_page)])
+doc.build(story)
+print(f"wrote {OUT}")

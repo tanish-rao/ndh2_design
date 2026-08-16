@@ -114,3 +114,42 @@ pipeline_results/**/*.gbw
 pipeline_results/**/*.inp
 pipeline_results/**/*.bibtex
 pipeline_results/**/*.densities*
+
+# ---------------------------------------------------------------------------
+# Heavy generated data (~55 GB). All of it is reproducible from the tracked
+# scripts; none of it belongs in git.
+# ---------------------------------------------------------------------------
+
+# Downloaded model weights and archive tarballs
+esmfold_model/
+archives/
+
+# Boltz-2 co-folding: per-candidate YAML inputs and .cif/.npz predictions
+boltz_production/
+boltz_dhna/
+boltz_mutants/
+boltz_validation/
+
+# Predicted structures and docking/DFT outputs under filter_outputs
+filter_outputs/pipeline_results/*/
+filter_outputs/experiments/**/outputs/
+filter_outputs/experiments/**/*_work/
+filter_outputs/experiments/**/work/
+
+# ORCA scratch (binary, worthless outside the run that produced it)
+*.ges
+*.bas[0-9]
+*.propint.tmp.*
+*.tmp.[0-9]
+*.cpcm
+*.engrad
+*.opt
+*.prop
+
+# ...but keep the small summary tables the report cites, and the primer inputs
+!filter_outputs/experiments/**/*.py
+!filter_outputs/experiments/**/*.sh
+!boltz_dhna/two_face_analysis.csv
+!boltz_mutants/panel.csv
+!primer_design/sdm_primers.csv
+!primer_design/parent_cds_native.fasta

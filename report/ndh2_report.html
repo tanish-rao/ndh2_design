@@ -1,0 +1,363 @@
+<title>NDH-2 Computational Design — Methodological Audit</title>
+<style>
+  :root{
+    --ink:#16232e; --slate:#54646f; --faint:#7d8b95;
+    --rule:#d5dce1; --hair:#e6ebee;
+    --ground:#f8fafb; --panel:#ffffff; --sunk:#eef2f5;
+    --accent:#916a1c; --accent-soft:#f0e6d0;
+    --fail:#8c2f2f; --fail-soft:#f6e7e7;
+    --hold:#24614a; --hold-soft:#e3f0ea;
+    --serif:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ink:#e4eaee; --slate:#a3b1ba; --faint:#7d8b95;
+      --rule:#2d3b46; --hair:#243039;
+      --ground:#11191f; --panel:#16212a; --sunk:#1b2831;
+      --accent:#d6a94b; --accent-soft:#3a2f18;
+      --fail:#e08b8b; --fail-soft:#3a2020;
+      --hold:#7fc4a5; --hold-soft:#163026;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e4eaee; --slate:#a3b1ba; --faint:#7d8b95;
+    --rule:#2d3b46; --hair:#243039;
+    --ground:#11191f; --panel:#16212a; --sunk:#1b2831;
+    --accent:#d6a94b; --accent-soft:#3a2f18;
+    --fail:#e08b8b; --fail-soft:#3a2020;
+    --hold:#7fc4a5; --hold-soft:#163026;
+  }
+  :root[data-theme="light"]{
+    --ink:#16232e; --slate:#54646f; --faint:#7d8b95;
+    --rule:#d5dce1; --hair:#e6ebee;
+    --ground:#f8fafb; --panel:#ffffff; --sunk:#eef2f5;
+    --accent:#916a1c; --accent-soft:#f0e6d0;
+    --fail:#8c2f2f; --fail-soft:#f6e7e7;
+    --hold:#24614a; --hold-soft:#e3f0ea;
+  }
+
+  body{background:var(--ground);color:var(--ink);font-family:var(--serif);
+       font-size:16px;line-height:1.62;margin:0;padding:0 1.25rem 6rem;
+       -webkit-text-size-adjust:100%;}
+  .wrap{max-width:52rem;margin:0 auto;}
+
+  /* masthead */
+  header.mast{padding:3.5rem 0 1.75rem;border-bottom:2px solid var(--ink);margin-bottom:2rem;}
+  .eyebrow{font-family:var(--sans);font-size:.68rem;letter-spacing:.13em;
+           text-transform:uppercase;color:var(--accent);font-weight:650;margin:0 0 .9rem;}
+  h1{font-size:clamp(1.6rem,4.2vw,2.3rem);line-height:1.2;margin:0 0 .8rem;
+     font-weight:650;text-wrap:balance;letter-spacing:-.012em;}
+  .byline{font-family:var(--sans);font-size:.83rem;color:var(--slate);margin:0;line-height:1.7;}
+
+  /* sections */
+  section{margin:2.6rem 0;}
+  h2{font-size:1.16rem;font-weight:650;margin:0 0 .8rem;letter-spacing:-.005em;
+     display:flex;gap:.6rem;align-items:baseline;text-wrap:balance;}
+  h2 .num{font-family:var(--sans);font-size:.72rem;font-weight:650;color:var(--accent);
+          letter-spacing:.08em;flex:none;padding-top:.15rem;}
+  h3{font-size:.95rem;font-weight:650;margin:1.6rem 0 .5rem;color:var(--ink);}
+  p{margin:0 0 .85rem;}
+  a{color:var(--accent);}
+  strong{font-weight:650;}
+
+  .abstract{background:var(--panel);border:1px solid var(--rule);border-radius:3px;
+            padding:1.3rem 1.5rem;font-size:.94rem;}
+  .abstract p:last-child{margin-bottom:0;}
+
+  /* defect cards */
+  .defect{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--fail);
+          border-radius:2px;padding:1rem 1.15rem;margin:0 0 .85rem;}
+  .defect-head{display:flex;gap:.7rem;align-items:baseline;margin-bottom:.5rem;flex-wrap:wrap;}
+  .chip{font-family:var(--sans);font-size:.68rem;font-weight:700;letter-spacing:.06em;
+        background:var(--fail-soft);color:var(--fail);padding:.16rem .45rem;border-radius:2px;flex:none;}
+  .defect-title{font-weight:650;font-size:.97rem;}
+  .defect p{margin:0 0 .5rem;font-size:.9rem;}
+  .defect p:last-child{margin-bottom:0;}
+  .scope{font-family:var(--sans);font-size:.78rem;color:var(--slate);
+         border-top:1px solid var(--hair);padding-top:.5rem;margin-top:.6rem;}
+  .scope b{color:var(--ink);font-weight:650;}
+
+  /* tables */
+  .tbl{overflow-x:auto;margin:1rem 0 .5rem;border:1px solid var(--rule);border-radius:2px;
+       background:var(--panel);}
+  table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:.82rem;
+        font-variant-numeric:tabular-nums;min-width:34rem;}
+  th{text-align:left;font-weight:650;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;
+     color:var(--slate);background:var(--sunk);padding:.55rem .7rem;
+     border-bottom:1px solid var(--rule);white-space:nowrap;}
+  td{padding:.5rem .7rem;border-bottom:1px solid var(--hair);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td.num{text-align:right;}
+  caption{caption-side:bottom;text-align:left;font-family:var(--sans);font-size:.76rem;
+          color:var(--slate);padding:.65rem .7rem;line-height:1.55;border-top:1px solid var(--hair);}
+  .bad{color:var(--fail);font-weight:650;}
+  .good{color:var(--hold);font-weight:650;}
+  code,.mono{font-family:var(--mono);font-size:.86em;}
+  .seq{font-family:var(--mono);font-size:.72rem;letter-spacing:-.01em;word-break:break-all;}
+
+  /* callout */
+  .note{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--panel);
+        padding:.9rem 1.1rem;margin:1.1rem 0;font-size:.9rem;border-radius:2px;}
+  .note p:last-child{margin-bottom:0;}
+  .note .lbl{font-family:var(--sans);font-size:.68rem;letter-spacing:.11em;text-transform:uppercase;
+             color:var(--accent);font-weight:650;display:block;margin-bottom:.35rem;}
+
+  /* verdict list */
+  .verdict{list-style:none;padding:0;margin:.6rem 0;display:grid;gap:.4rem;}
+  .verdict li{display:grid;grid-template-columns:auto 1fr;gap:.65rem;align-items:baseline;
+              font-size:.92rem;}
+  .mark{font-family:var(--sans);font-size:.68rem;font-weight:700;letter-spacing:.05em;
+        padding:.12rem .4rem;border-radius:2px;flex:none;white-space:nowrap;}
+  .mark.y{background:var(--hold-soft);color:var(--hold);}
+  .mark.n{background:var(--fail-soft);color:var(--fail);}
+
+  footer{margin-top:3rem;padding-top:1.2rem;border-top:1px solid var(--rule);
+         font-family:var(--sans);font-size:.78rem;color:var(--slate);line-height:1.7;}
+  hr.rule{border:none;border-top:1px solid var(--rule);margin:2.4rem 0;}
+  @media (max-width:36rem){ body{font-size:15px;} .wrap{max-width:100%;} }
+</style>
+
+<div class="wrap">
+
+<header class="mast">
+  <p class="eyebrow">Preliminary report &middot; August 2026</p>
+  <h1>Computational Design of Type II NADH Dehydrogenase Variants: A Methodological Audit and Revised Pipeline</h1>
+  <p class="byline">
+    Shapiro Lab, Resnick Group<br>
+    Parent enzyme: NDH-2 from <em>Lactiplantibacillus plantarum</em> WCFS1 &middot; UniProt F9UMN7 &middot; 636 aa
+  </p>
+</header>
+
+<section>
+  <div class="abstract">
+    <p>A generative sequence model was used to design candidate Type II NADH dehydrogenase (NDH-2) enzymes, and a seven-tier computational pipeline was built to filter them. An audit identified <strong>six independent methodological defects</strong>, each invalidating the results built on it: structures were generated by a model producing the wrong fold (30 Å Cα RMSD from two agreeing references); the docking box was centred on the protein centroid rather than the active site, 16.5 Å away; the DFT tier reported an ORCA level-shift artifact (2.7211 eV = 0.1 Hartree) in 31 of 58 runs, all passing a 2.0 eV threshold; NADH docked reversed end-for-end even against a crystal structure; docking scores were 91% side-chain rotamer artifact; and quinone binding could not be scored by any of four methods.</p>
+    <p>The pipeline was rebuilt around AlphaFold3-class co-folding, validated blind against four experimental NDH-2 crystal structures, reproducing crystallographic ligand positions to 0.21–0.48 Å and the catalytic C4–N5 distance to 0.01 Å. Of 10,743 generated sequences, <strong>656 survive as computationally plausible</strong>. They <strong>cannot be ranked</strong>: signal-to-noise is ≈1.5 on every metric, and a mutational scan missed 4 of 5 known-lethal substitutions. A 11,046-homolog alignment, which depends on no predicted structure, identified consensus positions where the parent carries a minority residue. A 12-construct point-mutation panel is proposed.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">01</span> Background and scope</h2>
+  <p>NDH-2 is a membrane-associated flavoenzyme that oxidises NADH and reduces quinone. Catalysis proceeds in two steps: a hydride transfers from the nicotinamide C4 of NADH to the isoalloxazine N5 of a bound FAD cofactor, and the reduced flavin then passes electrons to a quinone bound on the opposite face of the ring.</p>
+  <p>A GenSLM codon language model was fine-tuned on NDH-2 homolog CDS data and generated 10,743 candidate sequences, passed through seven filters: length, BLAST similarity, ESMFold pLDDT, membrane topology, clustering, docking of NADH and DHNA, and DFT on the binding site. This work audits that pipeline, rebuilds what failed, and defines what can and cannot be concluded.</p>
+</section>
+
+<section>
+  <h2><span class="num">02</span> Methodological defects</h2>
+  <p>Each defect was established against an external reference or a negative control, not by inspection.</p>
+
+  <div class="defect">
+    <div class="defect-head"><span class="chip">D1</span><span class="defect-title">Structure prediction used the 150M structure module, not ESMFold</span></div>
+    <p>The parent fold sits 30.6 Å Cα RMSD from a template-built model, while ESMFold v1 agrees with that model to 5.1 Å. Mean pLDDT across 1,443 sequences was 50.8 (max 58.8) versus 68.7 (max 87.9) on re-folding. Models contain steric clashes and outright chain breaks.</p>
+    <p class="scope"><b>Invalidated:</b> all structures — hence all docking, DFT, topology, and the Tier 3 selection itself.</p>
+  </div>
+
+  <div class="defect">
+    <div class="defect-head"><span class="chip">D2</span><span class="defect-title">Docking box centred on the whole-protein centroid</span></div>
+    <p>In the parent holo structure the flavin lies <strong>16.5 Å</strong> from the centroid; a 25 Å box reaches only 12.5 Å. Sixteen of 128 candidates returned positive (clashing) energies recorded as affinities — <code>gen_3146</code> scored NADH <span class="bad">+29.61</span> and FAD <span class="bad">+56.69</span>.</p>
+    <p class="scope"><b>Invalidated:</b> all Tier 6 scores and the parent benchmark, which used the same centroid box.</p>
+  </div>
+
+  <div class="defect">
+    <div class="defect-head"><span class="chip">D3</span><span class="defect-title">DFT reported an ORCA level-shift artifact</span></div>
+    <p>Thirty-one of 58 runs returned a HOMO–LUMO gap of exactly <strong>0.100000 Hartree (2.7211 eV)</strong> — ORCA's imposed level shift, not a computed property — and all passed the 2.0 eV threshold. QM regions were disconnected atoms without hydrogens, charge fixed at 0, multiplicity guessed.</p>
+    <p class="scope"><b>Invalidated:</b> all Tier 7 gaps and the 13-sequence shortlist derived from them.</p>
+  </div>
+
+  <div class="defect">
+    <div class="defect-head"><span class="chip">D4</span><span class="defect-title">NADH docked reversed end-for-end</span></div>
+    <p>Against crystal 5KMR with FAD retained and NAD removed, Vina placed the adenine <strong>1.49 Å</strong> from the true nicotinamide position, and the reactive C4 landed <span class="bad">12.81 Å</span> from truth. NAD(H) is a pseudo-symmetric dinucleotide and the scoring function cannot distinguish its ends.</p>
+    <p class="scope"><b>Invalidated:</b> all NADH docking — not recoverable by box or receptor changes.</p>
+  </div>
+
+  <div class="defect">
+    <div class="defect-head"><span class="chip">D5</span><span class="defect-title">Docking scores were side-chain rotamer artifact</span></div>
+    <p>Ablating pocket side chains to alanine collapsed the score spread from <strong>37.45</strong> to <strong>3.25</strong> kcal/mol — about 91% of variance. The parent enzyme scored <span class="bad">+12.09</span>, below 245 of 248 designs, because Phe170 was predicted rotated into the substrate site.</p>
+    <p class="scope"><b>Also rules out</b> flexible-receptor docking and OpenMM refinement: both converge every score onto that flat 3.25 kcal/mol band.</p>
+  </div>
+
+  <div class="defect">
+    <div class="defect-head"><span class="chip">D6</span><span class="defect-title">Quinone binding unscoreable by any method attempted</span></div>
+    <p>The Boltz affinity head inverted (shuffled decoys outscored crystal enzymes); Vina inverted (−7.36 vs −6.77); the two methods disagreed on placement by <strong>14.8 Å</strong> mean. Both scoring functions reward contact density (r = −0.57): a misfolded protein buries DHNA in ~133 contacts, a real quinone site makes 61–73 because it <em>must</em> stay shallow for electron transfer.</p>
+    <p class="scope"><b>Invalidated:</b> all quinone scoring. NADH worked because it is 665 Da in a deep cleft; DHNA at 204 Da on a flat surface is not.</p>
+  </div>
+
+  <h3>A common failure mode</h3>
+  <p>Every defect shares a shape: a number that appeared to be a result because it was never checked against something known to be wrong. The 2.7211 eV gap, the +29 kcal/mol scores, and 245 of 248 designs outscoring a functional enzyme would each have been caught in minutes by a negative control. None existed anywhere in the original pipeline.</p>
+</section>
+
+<section>
+  <h2><span class="num">03</span> Revised pipeline and validation</h2>
+  <p>Tiers 3, 6 and 7 were replaced. Structure prediction moved to full ESMFold v1; docking and DFT were replaced entirely by co-folding the protein with FAD and NADH simultaneously (Boltz-2). Co-folding removes the root cause of D5 — the model places side chains with ligands present, so the apo-rotamer artifact never arises.</p>
+
+  <div class="tbl"><table>
+    <caption>Table 1 — The revised pipeline. Tier 5 at the inherited 70% identity collapsed 885 candidates to 20, merging genuinely distinct designs; 90% removes only near-duplicates.</caption>
+    <thead><tr><th>Tier</th><th>Status</th><th>Method</th><th class="num">Count</th></tr></thead>
+    <tbody>
+      <tr><td>Generation</td><td>valid</td><td>GenSLM fine-tune, codon pre-clean</td><td class="num">10,743</td></tr>
+      <tr><td>1 · Length</td><td>valid</td><td>350–800 aa</td><td class="num">9,699</td></tr>
+      <tr><td>2 · BLAST</td><td>valid, caveat</td><td>30–90% identity, no coverage requirement</td><td class="num">1,443</td></tr>
+      <tr><td>3 · pLDDT</td><td><strong>rebuilt</strong></td><td>ESMFold v1, catalytic-domain pLDDT ≥ 80</td><td class="num">774</td></tr>
+      <tr><td>4 · Topology</td><td>not run</td><td>TM helices lie in the appended linker</td><td class="num">—</td></tr>
+      <tr><td>5 · Clustering</td><td><strong>rebuilt</strong></td><td>CD-HIT 90% identity (was 70%)</td><td class="num"><strong>658</strong></td></tr>
+      <tr><td>6 + 7</td><td><strong>replaced</strong></td><td>Boltz-2 co-folding, protein + FAD + NADH</td><td class="num">679</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Blind validation against crystallography</h3>
+  <div class="tbl"><table>
+    <caption>Table 2 — The parent has no experimental structure, so its prediction cannot be memorised; it nonetheless reconstructs the catalytic geometry. Phe170, which the apo model placed 1.89 Å from the nicotinamide (the D5 artifact), sits at 3.25 Å when co-folded with substrate present.</caption>
+    <thead><tr><th>Test</th><th>Metric</th><th class="num">Result</th></tr></thead>
+    <tbody>
+      <tr><td>FAD transfer into 4NWZ — different organism, 33% identity</td><td>Isoalloxazine RMSD</td><td class="num good">0.31 Å</td></tr>
+      <tr><td>Boltz-2 co-folding of 5KMR, blind</td><td>FAD ring / NAD nicotinamide RMSD</td><td class="num good">0.21 / 0.48 Å</td></tr>
+      <tr><td>Boltz-2, same</td><td>C4N–N5 (crystal 3.18 Å)</td><td class="num good">3.19 Å</td></tr>
+      <tr><td>Vina docking, same structure</td><td>Nicotinamide RMSD</td><td class="num bad">10.69 Å</td></tr>
+      <tr><td>Boltz-2 on the parent — no crystal exists</td><td>C4N–N5 / ring angle</td><td class="num good">3.19 Å / 14.2°</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Negative controls</h3>
+  <div class="tbl"><table>
+    <caption>Table 3 — Twelve shuffled sequences of identical amino acid composition, included in every production run. This is the control absent from the original pipeline. Designs reproduce the crystallographic catalytic distance to 0.01 Å.</caption>
+    <thead><tr><th>Group</th><th class="num">n</th><th class="num">ligand_iptm</th><th class="num">C4–N5</th><th class="num">Affinity</th><th class="num">P(bind)</th></tr></thead>
+    <tbody>
+      <tr><td>Designs</td><td class="num">656</td><td class="num">0.944</td><td class="num good">3.17 Å</td><td class="num">−1.902</td><td class="num">0.921</td></tr>
+      <tr><td>Parent</td><td class="num">1</td><td class="num">0.958</td><td class="num">3.06 Å</td><td class="num">−2.262</td><td class="num">0.970</td></tr>
+      <tr><td>Crystal NDH-2</td><td class="num">3</td><td class="num">0.971</td><td class="num">3.16 Å</td><td class="num">−1.776</td><td class="num">0.953</td></tr>
+      <tr><td><strong>Shuffled decoys</strong></td><td class="num">12</td><td class="num bad">0.321</td><td class="num">3.93 Å</td><td class="num bad">+0.220</td><td class="num">0.474</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="num">04</span> What could not be established</h2>
+
+  <h3>Candidates cannot be ranked</h3>
+  <div class="tbl"><table>
+    <caption>Table 4 — Three seeds on twelve inputs. Between-design variation is barely larger than run-to-run noise. Averaging over <em>k</em> seeds reduces noise as √<em>k</em>; five seeds would give S/N ≈ 3.7, sufficient for coarse binning only.</caption>
+    <thead><tr><th>Metric</th><th class="num">Seed noise</th><th class="num">Design spread</th><th class="num">S / N</th></tr></thead>
+    <tbody>
+      <tr><td>ligand_iptm</td><td class="num">0.009</td><td class="num">sd 0.014</td><td class="num bad">1.5</td></tr>
+      <tr><td>Predicted affinity</td><td class="num">0.166</td><td class="num">sd 0.273</td><td class="num bad">1.6</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Mutation effects cannot be predicted</h3>
+  <div class="tbl"><table>
+    <caption>Table 5 — G167A removes the first glycine of the GSGFTG Rossmann motif, a textbook abolition of dinucleotide binding, and registers a 0.01 Å change — indistinguishable from a surface alanine swap. A mutation "looking fine" therefore carries almost no information.</caption>
+    <thead><tr><th>Construct</th><th>Expectation</th><th class="num">Δ ligand_iptm</th><th class="num">Δ C4–N5</th></tr></thead>
+    <tbody>
+      <tr><td>E174A — conserved Glu, flavin face</td><td>abolish</td><td class="num">−0.013</td><td class="num good">+3.42 Å</td></tr>
+      <tr><td>F170A — nicotinamide stacking</td><td>abolish</td><td class="num">−0.005</td><td class="num">+0.38 Å</td></tr>
+      <tr><td><strong>G167A — Rossmann motif Gly</strong></td><td>abolish</td><td class="num">−0.004</td><td class="num bad">−0.01 Å</td></tr>
+      <tr><td>H50A — conserved His</td><td>abolish</td><td class="num">+0.000</td><td class="num bad">−0.03 Å</td></tr>
+      <tr><td>T171A — GSGFTG motif</td><td>abolish</td><td class="num">−0.001</td><td class="num bad">−0.02 Å</td></tr>
+      <tr><td>Neutral surface controls (mean, n=3)</td><td>no effect</td><td class="num">−0.001</td><td class="num">−0.01 Å</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="num">05</span> Training-data audit</h2>
+  <p>All 2,271 training sequences were scored against criteria independent of the acquisition pipeline's own HMM: Rossmann motif presence and position, plus identity and coverage against five verified NDH-2 sequences.</p>
+  <div class="tbl"><table>
+    <caption>Table 6 — The strictly-screened half is the more contaminated one. In <code>run_hmmer_screen.sh</code> the confirming HMM is built from the same fetched set it screens, so contamination is modelled then confirmed; the allowlist applies no bit-score cutoff. Corroborated independently: six of seven strict_hmm sequences used as positive controls placed FAD at the protein centroid (4.4–4.7 Å) rather than in a buried pocket (12.6 Å).</caption>
+    <thead><tr><th>Source</th><th class="num">n</th><th class="num">confident</th><th class="num">probable</th><th class="num">questionable</th><th class="num">not NDH-2</th></tr></thead>
+    <tbody>
+      <tr><td>balanced</td><td class="num">1,081</td><td class="num good">591 (55%)</td><td class="num">184</td><td class="num">295</td><td class="num">11</td></tr>
+      <tr><td>strict_hmm</td><td class="num">1,190</td><td class="num bad">300 (25%)</td><td class="num">156</td><td class="num bad">670 (56%)</td><td class="num">64</td></tr>
+      <tr><td><strong>total</strong></td><td class="num"><strong>2,271</strong></td><td class="num">891</td><td class="num">340</td><td class="num">965</td><td class="num">75</td></tr>
+    </tbody>
+  </table></div>
+  <p>Retraining is <strong>not</strong> recommended on current evidence: the generated candidates are cleaner than their training data (46 of 60 carry both Rossmann motifs, versus 60.3% of training sequences) and co-fold at the crystallographic catalytic distance. The model appears to have learned the dominant signal rather than the contamination.</p>
+</section>
+
+<section>
+  <h2><span class="num">06</span> Sequence-based analysis and the proposed experiment</h2>
+  <p>Since every structure-dependent metric failed, the analysis moved to multiple sequence alignment statistics, which predict nothing and instead count real sequences under real selection. The alignment generated for the parent during co-folding contains <strong>11,046 NDH-2 homologs</strong>; 403 of 636 positions have adequate coverage.</p>
+  <p>Twenty-six positions show the parent carrying a minority residue against a strong family preference; eighteen are independently corroborated by convergence among the 656 designs. The designs therefore acted as a filter as well as evidence — but could only remove candidates, never add one the alignment did not already support.</p>
+
+  <div class="tbl"><table>
+    <caption>Table 7 — Proposed consensus and catalytic-site mutations. A354G is supported by four independent sources. G333N is included deliberately despite design disagreement: it isolates evolutionary evidence from model evidence, measuring what the generative model contributes beyond sequence statistics. The alignment also <em>removed</em> two earlier candidates — V320A and R39K — at which the parent proved to be consensus across 10,000 homologs despite three crystal structures suggesting otherwise.</caption>
+    <thead><tr><th>Mutation</th><th class="num">MSA consensus</th><th class="num">Parent freq</th><th class="num">Homologs</th><th class="num">Designs</th><th>Crystals</th></tr></thead>
+    <tbody>
+      <tr><td><strong>A354G</strong></td><td class="num good">95%</td><td class="num">1.1%</td><td class="num">8,071</td><td class="num">88%</td><td>G G G</td></tr>
+      <tr><td>I209L</td><td class="num">83%</td><td class="num">4.7%</td><td class="num">9,848</td><td class="num">93%</td><td>L L L</td></tr>
+      <tr><td>G148A</td><td class="num">81%</td><td class="num">7.2%</td><td class="num">9,626</td><td class="num">99%</td><td>F F Y</td></tr>
+      <tr><td>G333N</td><td class="num">82%</td><td class="num">1.2%</td><td class="num bad">disagree</td><td class="num">—</td><td>A A R</td></tr>
+      <tr><td>M224L</td><td class="num">80%</td><td class="num">12.6%</td><td class="num">9,846</td><td class="num">88%</td><td>L L L</td></tr>
+      <tr><td>T19A</td><td class="num">71%</td><td class="num">10.1%</td><td class="num">9,267</td><td class="num">86%</td><td>A A V</td></tr>
+      <tr><td><strong>S108A</strong> · catalytic</td><td class="num">65%</td><td class="num">7.8%</td><td class="num">9,924</td><td class="num">97%</td><td>G G A</td></tr>
+      <tr><td><strong>D357V</strong> · catalytic</td><td class="num">57%</td><td class="num">0.5%</td><td class="num">8,057</td><td class="num">—</td><td>—</td></tr>
+      <tr><td><strong>V356M</strong> · catalytic</td><td class="num">62%</td><td class="num">12.7%</td><td class="num">8,055</td><td class="num">—</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Assay controls</h3>
+  <p>Two constructs are expected to abolish activity. E174 is glutamate in 98% of homologs and G167 is glycine in 100%; the parent already carries the family-optimal residue at both, so neither is a consensus candidate. Alanine substitution removes a side chain without perturbing backbone behaviour; G167A is the converse experiment, adding a methyl group where the Rossmann motif tolerates none.</p>
+  <div class="note">
+    <span class="lbl">Why these controls matter most</span>
+    <p>The computation detects E174A and is <strong>blind</strong> to G167A. The pair therefore calibrates the assay <em>and</em> bounds where prediction can be trusted — in a whole-cell format they also define the background floor against which every other construct is read.</p>
+  </div>
+
+  <h3>Whole-cell readout</h3>
+  <p>Signal is the product of expression level, folding efficiency and specific activity, so normalisation to enzyme abundance is required before any construct can be called better or worse. Consensus mutations predominantly improve stability and expression rather than turnover, so they may register strongly for reasons unrelated to catalysis; the three catalytic-site mutations are where a specific-activity change would appear. <em>E. coli</em> carries endogenous <code>ndh</code> and <code>nuo</code>, so an <code>ndh⁻ nuo⁻</code> host is advised. All twelve mutations lie between positions 19 and 357, entirely within the soluble catalytic domain, so membrane localisation is uniform across the panel.</p>
+</section>
+
+<section>
+  <h2><span class="num">07</span> Conclusions</h2>
+  <ul class="verdict">
+    <li><span class="mark y">Holds</span><span>656 designs fold as NDH-2 — catalytic pLDDT 81, versus 89 for natural enzymes and 23 for shuffles.</span></li>
+    <li><span class="mark y">Holds</span><span>They co-fold with FAD and NADH at a median C4–N5 of 3.17 Å against a crystallographic 3.18 Å.</span></li>
+    <li><span class="mark y">Holds</span><span>655 of 656 place NADH on the correct flavin face, matching all four verified enzymes.</span></li>
+    <li><span class="mark y">Holds</span><span>Constrained catalytic residues are conserved at twice the background substitution rate.</span></li>
+    <li><span class="mark n">Fails</span><span>No metric can rank the candidates against one another (S/N ≈ 1.5).</span></li>
+    <li><span class="mark n">Fails</span><span>No design can be shown to outperform the parent.</span></li>
+    <li><span class="mark n">Fails</span><span>Quinone binding cannot be assessed by any of four methods.</span></li>
+    <li><span class="mark n">Fails</span><span>Point-mutation effects cannot be predicted — 4 of 5 known-lethal substitutions were invisible.</span></li>
+  </ul>
+  <p>These are not gaps that further computation closes. The mutational scan failed to detect a known-lethal substitution, and the ablation experiment showed that flexible-side-chain or molecular-mechanics refinement would converge every score onto a 3.25 kcal/mol band.</p>
+  <p>The pipeline can now state that a candidate is plausible, with validated evidence behind it. It cannot state that one candidate is better than another. The binding constraint is no longer computational but experimental: nothing has been synthesised or assayed, so no metric has ever been calibrated against measurement. The proposed 12-construct panel is the cheapest route to that calibration, and its results would determine whether the 656 designs merit synthesis.</p>
+</section>
+
+<hr class="rule">
+
+<section>
+  <h2><span class="num">A</span> Appendix — Site-directed mutagenesis primers</h2>
+  <div class="note">
+    <span class="lbl">Template caveat — read before ordering</span>
+    <p>These primers are designed against the <strong>native</strong> <em>L. plantarum</em> WCFS1 <code>ndh2</code> CDS (EMBL AL935263 / CCC78476.1, 1,911 nt), fetched and verified to translate exactly to the parent protein. If the expression construct is a <strong>codon-optimised synthetic gene</strong> — usual for heterologous expression — the nucleotide sequence will differ substantially despite an identical protein, and <strong>these primers will not anneal</strong>. Regenerate against the actual construct with <code>primer_design/design_sdm_primers.py --template</code>; the script verifies the expected residue at each position and skips any mismatch.</p>
+  </div>
+  <p>Design follows the QuikChange convention: mutation centred with ≥12 matching bases flanking, length 25–45 nt, Tm ≥ 78 °C by Tm = 81.5 + 0.41(%GC) − 675/N − %mismatch, GC ≥ 40%, and a terminal G or C where achievable. New codons are chosen for high <em>E. coli</em> usage and maximal difference from the original, so sequencing confirmation is unambiguous.</p>
+
+  <div class="tbl"><table>
+    <caption>Table A1 — Complementary primer pairs for all 14 constructs (the 12-construct panel plus three optional negative controls, minus wild-type which needs no primer). <span class="bad">*</span> S108A reaches only Tm 70.6 °C — the local sequence is AT-rich and cannot meet the 78 °C target at reasonable length; use a reduced annealing temperature or a partially-overlapping design for that reaction alone.</caption>
+    <thead><tr><th>Mutation</th><th>Tier</th><th>Codon</th><th>Primer 5′ → 3′</th><th class="num">nt</th><th class="num">Tm</th><th class="num">GC%</th></tr></thead>
+    <tbody>
+      <tr><td><strong>A354G</strong></td><td>consensus</td><td class="mono">GCA→GGC</td><td class="seq">F&nbsp;CATTTAAGGGCGCTTATCAAGGCTCCGTCGACTCAATTGGTTC<br>R&nbsp;GAACCAATTGAGTCGACGGAGCCTTGATAAGCGCCCTTAAATG</td><td class="num">43</td><td class="num">81.2</td><td class="num">48.8</td></tr>
+      <tr><td><strong>I209L</strong></td><td>consensus</td><td class="mono">ATT→CTG</td><td class="seq">F&nbsp;GCAGCGCCGACTATTCTGAACATGCTCAACCGG<br>R&nbsp;CCGGTTGAGCATGTTCAGAATAGTCGGCGCTGC</td><td class="num">33</td><td class="num">78.6</td><td class="num">57.6</td></tr>
+      <tr><td><strong>G148A</strong></td><td>consensus</td><td class="mono">GGG→GCC</td><td class="seq">F&nbsp;GCAATTATTCGGCGGGCCGCGGCGGAGCTCGAC<br>R&nbsp;GTCGAGCTCCGCCGCGGCCCGCCGAATAATTGC</td><td class="num">33</td><td class="num">83.6</td><td class="num">69.7</td></tr>
+      <tr><td><strong>G333N</strong></td><td>consensus</td><td class="mono">GGT→AAC</td><td class="seq">F&nbsp;ACCGCAGCTAAGGCCGTCGAAAACATTATTAAGAACGTTGACCAG<br>R&nbsp;CTGGTCAACGTTCTTAATAATGTTTTCGACGGCCTTAGCTGCGGT</td><td class="num">45</td><td class="num">79.0</td><td class="num">46.7</td></tr>
+      <tr><td><strong>M224L</strong></td><td>consensus</td><td class="mono">ATG→TTA</td><td class="seq">F&nbsp;GCCGGTAAGGCCGCTAAGTACTTAGAAAAACATGGTGTCAAAATC<br>R&nbsp;GATTTTGACACCATGTTTTTCTAAGTACTTAGCGGCCTTACCGGC</td><td class="num">45</td><td class="num">80.3</td><td class="num">44.4</td></tr>
+      <tr><td><strong>T19A</strong></td><td>consensus</td><td class="mono">ACC→GCG</td><td class="seq">F&nbsp;GGGTTTGCTGGTGTTTACGCAGCGAAGAAACTGTCTAAGCATTTC<br>R&nbsp;GAAATGCTTAGACAGTTTCTTCGCTGCGTAAACACCAGCAAACCC</td><td class="num">45</td><td class="num">81.2</td><td class="num">46.7</td></tr>
+      <tr><td><strong>S108A</strong> <span class="bad">*</span></td><td>catalytic</td><td class="mono">AGT→GCG</td><td class="seq">F&nbsp;GATCAACTTTTAATTGCGTTGGGTGGGGAATCC<br>R&nbsp;GGATTCCCCACCCAACGCAATTAAAAGTTGATC</td><td class="num">33</td><td class="num bad">70.6</td><td class="num">45.5</td></tr>
+      <tr><td><strong>D357V</strong></td><td>catalytic</td><td class="mono">GAC→GTG</td><td class="seq">F&nbsp;CGCTTATCAAGCATCCGTCGTGTCAATTGGTTCCAAATATG<br>R&nbsp;CATATTTGGAACCAATTGACACGACGGATGCTTGATAAGCG<br><span style="color:var(--slate)">screen: lose SalI</span></td><td class="num">41</td><td class="num">78.2</td><td class="num">43.9</td></tr>
+      <tr><td><strong>V356M</strong></td><td>catalytic</td><td class="mono">GTC→ATG</td><td class="seq">F&nbsp;GGGCGCTTATCAAGCATCCATGGACTCAATTGGTTCCAAAT<br>R&nbsp;ATTTGGAACCAATTGAGTCCATGGATGCTTGATAAGCGCCC<br><span style="color:var(--slate)">screen: gain NcoI; lose SalI</span></td><td class="num">41</td><td class="num">79.2</td><td class="num">46.3</td></tr>
+      <tr><td><strong>E174A</strong></td><td>control</td><td class="mono">GAA→GCG</td><td class="seq">F&nbsp;GTTCTGGTTTTACTGGTTCTGCGCTGATTGGTGAATTAATCGA<br>R&nbsp;TCGATTAATTCACCAATCAGCGCAGAACCAGTAAAACCAGAAC</td><td class="num">43</td><td class="num">78.3</td><td class="num">41.9</td></tr>
+      <tr><td><strong>G167A</strong></td><td>control</td><td class="mono">GGT→GCG</td><td class="seq">F&nbsp;GTTGACCTTTACAGTCTGTGCGTCTGGTTTTACTGGTTCTG<br>R&nbsp;CAGAACCAGTAAAACCAGACGCACAGACTGTAAAGGTCAAC</td><td class="num">41</td><td class="num">79.2</td><td class="num">46.3</td></tr>
+      <tr><td>H140A</td><td>negative</td><td class="mono">CAC→GCG</td><td class="seq">F&nbsp;GCGATGGCATTGCGCGCTGCGTTATCTGCAATTATTCGG<br>R&nbsp;CCGAATAATTGCAGATAACGCAGCGCGCAATGCCATCGC</td><td class="num">39</td><td class="num">78.6</td><td class="num">53.8</td></tr>
+      <tr><td>V185A</td><td>negative</td><td class="mono">GTT→GCG</td><td class="seq">F&nbsp;GAATTAATCGAATATCGTGATGCGTTGGCTCGAGACAACAAGCTC<br>R&nbsp;GAGCTTGTTGTCTCGAGCCAACGCATCACGATATTCGATTAATTC</td><td class="num">45</td><td class="num">80.3</td><td class="num">44.4</td></tr>
+      <tr><td>T94A</td><td>negative</td><td class="mono">ACT→GCG</td><td class="seq">F&nbsp;CAAAAAGGCACAAACAGTTGCGACCGAACACGGAAGTTATC<br>R&nbsp;GATAACTTCCGTGTTCGGTCGCAACTGTTTGTGCCTTTTTG</td><td class="num">41</td><td class="num">79.2</td><td class="num">46.3</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>
+  <p><strong>Data and code.</strong> Full provenance in <code>WHICH_FILES_ARE_VALID.md</code>; recommended experiment in <code>EXPERIMENTAL_PANEL.md</code>. Structures: <code>filter_outputs/pipeline_results/tier3_structures_v1/</code> (1,444 ESMFold v1), <code>boltz_production/out_chunk_*/</code> (679 protein+FAD+NADH), <code>boltz_dhna/out_chunk_*/</code> (681 protein+FAD+DHNA), <code>boltz_mutants/results_seed{11,22,33}/</code>. Analyses: <code>acquire_homologs/msa_consensus_sites.py</code>, <code>audit_training_data.py</code>, <code>primer_design/sdm_primers.csv</code>.</p>
+  <p><strong>Software.</strong> ESMFold v1 (esm 2.0.1) · Boltz-2 2.2.1 · AutoDock Vina · ORCA 6.1.0 · CD-HIT · HMMER 3.3.2 · RDKit 2023.03.2 · Biopython 1.79. Structures 4NWZ, 5KMR, 5NA1, 5NA4 from the RCSB PDB.</p>
+  <p><strong>Caveat on validation.</strong> 4NWZ, 5KMR and 5NA1 predate the Boltz-2 training cutoff and may be memorised. The parent prediction, for which no experimental structure exists, is the honest generalisation test.</p>
+</footer>
+
+</div>
