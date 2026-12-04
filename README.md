@@ -5,6 +5,21 @@
 > rebuilt; see also `filter_outputs/tier6_docking/TIER6_REBUILD.md` and
 > `filter_outputs/tier7_dft/TIER7_REBUILD.md`.
 
+## Current status (December 2026)
+
+The computational filters below could not be validated (failed negative controls, bugs), so **no
+variant has been ranked by them and nothing has been assayed yet.** The project has moved to a
+wet-lab-first plan built on the one signal that passed its controls, an MSA consensus of 11,046 homologs:
+
+- **[README_gBlock_orders.md](./README_gBlock_orders.md)** is the living log: gBlock strategy, sequences, primers,
+  order status, structure comparison, round-2 plan. Block 1 (consensus, aa 200-361, 9 substitutions) is ordered.
+- `gblock_analysis/`: Boltz-2 / ESMFold folds of wild type vs Block 1. Only A354G moves the backbone beyond noise.
+- `quinone_calibration_4G73/`: positive control for quinone placement using yeast 4G73. Vina fails to re-dock the
+  crystal quinone; Boltz co-folding reproduces it (memorisation caveat). Use Boltz for pocket location only.
+- `primer_design/`: site-directed mutagenesis primers (A354G etc.).
+
+The pipeline description below is the earlier design-by-filtering approach, kept for the record.
+
 This repository contains an end-to-end pipeline for curating NDH-2 homologs, training a sequence language model, generating candidate sequences focused on the catalytic domain, and filtering candidates through a multi-tier screening workflow to identify high-confidence, diverse designs suitable for downstream analysis and fine-tuning.
 
 ## Pipeline at a Glance

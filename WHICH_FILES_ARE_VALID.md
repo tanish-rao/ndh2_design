@@ -402,8 +402,12 @@ improvement.
    the best hit, so a short high-identity match passes like a full-length one.
    This stage removed 85% of its input and has never been validated.
 6. **Quinone binding is unassessable with current methods** (D6). Four
-   approaches inverted or disagreed. There is no crystal structure of NDH-2 with
-   a bound quinone to calibrate against.
+   approaches inverted or disagreed. *Correction (2026-12-03):* quinone-bound
+   NDH-2 structures do exist: yeast Ndi1 4G73 (FAD + NADH + ubiquinone-5, 2.52 Å)
+   and 4G74 (FAD + UQ5, 2.48 Å). They are a distant homolog (~26% identity to
+   *L. plantarum*) and were not used here, so these methods were never tested
+   against a real quinone pose. The structures we did use (4NWZ, 5KMR, 5NA1)
+   have no quinone.
 7. **Validation is per-metric AND per-ligand.** `ligand_iptm` and the Boltz
    affinity head come from the same model and were validated together on NADH,
    yet one transfers to DHNA and the other inverts. A metric that passed one

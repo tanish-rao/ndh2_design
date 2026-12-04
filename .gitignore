@@ -153,3 +153,25 @@ filter_outputs/experiments/**/work/
 !boltz_mutants/panel.csv
 !primer_design/sdm_primers.csv
 !primer_design/parent_cds_native.fasta
+
+# --- gBlock / quinone-calibration work (Dec 2026) -------------------------------------------
+# Keep: scripts, inputs, summaries, READMEs, overlay figures. Drop: raw Boltz/ESMFold output trees.
+gblock_analysis/results/boltz_*/
+gblock_analysis/results/esmfold/
+quinone_calibration_4G73/results/boltz_*/
+quinone_calibration_4G73/results/vina/*.pdb
+quinone_calibration_4G73/results/vina/*.pdbqt
+quinone_calibration_4G73/results/vina/*.sdf
+!gblock_analysis/scripts/*.sbatch
+!gblock_analysis/inputs/*
+!gblock_analysis/results/compare_output.txt
+!gblock_analysis/results/overlay/*
+!quinone_calibration_4G73/scripts/*.sbatch
+!quinone_calibration_4G73/inputs/*
+!ndh2_consensus_block1.fasta
+!ndh2_round2_blocks.fasta
+!quinone_calibration_4G73/results/*.json
+!quinone_calibration_4G73/results/vina/summary.json
+
+# Not for sharing: untested scoring scripts
+variant_scoring/

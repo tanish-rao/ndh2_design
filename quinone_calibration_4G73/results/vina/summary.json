@@ -1,0 +1,134 @@
+[
+ {
+  "receptor": "fad_only",
+  "ligand": "coq0",
+  "seed": 1,
+  "top1_energy": -5.736,
+  "top1_rmsd": 3.54,
+  "best_rmsd": 2.14,
+  "n_poses": 9,
+  "first_native_rank": null,
+  "native_energy": null
+ },
+ {
+  "receptor": "fad_only",
+  "ligand": "coq0",
+  "seed": 2,
+  "top1_energy": -5.74,
+  "top1_rmsd": 3.55,
+  "best_rmsd": 2.24,
+  "n_poses": 9,
+  "first_native_rank": null,
+  "native_energy": null
+ },
+ {
+  "receptor": "fad_only",
+  "ligand": "coq0",
+  "seed": 3,
+  "top1_energy": -5.742,
+  "top1_rmsd": 3.55,
+  "best_rmsd": 1.88,
+  "n_poses": 9,
+  "first_native_rank": 8,
+  "native_energy": -5.083
+ },
+ {
+  "receptor": "fad_only",
+  "ligand": "coq2",
+  "seed": 1,
+  "top1_energy": -7.282,
+  "top1_rmsd": 8.78,
+  "best_rmsd": 4.71,
+  "n_poses": 9,
+  "first_native_rank": null,
+  "native_energy": null
+ },
+ {
+  "receptor": "fad_only",
+  "ligand": "coq2",
+  "seed": 2,
+  "top1_energy": -7.415,
+  "top1_rmsd": 4.65,
+  "best_rmsd": 4.54,
+  "n_poses": 9,
+  "first_native_rank": null,
+  "native_energy": null
+ },
+ {
+  "receptor": "fad_only",
+  "ligand": "coq2",
+  "seed": 3,
+  "top1_energy": -7.383,
+  "top1_rmsd": 8.69,
+  "best_rmsd": 8.69,
+  "n_poses": 9,
+  "first_native_rank": null,
+  "native_energy": null
+ },
+ {
+  "receptor": "fad_nadh",
+  "ligand": "coq0",
+  "seed": 1,
+  "top1_energy": -5.935,
+  "top1_rmsd": 3.49,
+  "best_rmsd": 1.87,
+  "n_poses": 9,
+  "first_native_rank": 9,
+  "native_energy": -5.163
+ },
+ {
+  "receptor": "fad_nadh",
+  "ligand": "coq0",
+  "seed": 2,
+  "top1_energy": -5.926,
+  "top1_rmsd": 3.54,
+  "best_rmsd": 1.81,
+  "n_poses": 9,
+  "first_native_rank": 9,
+  "native_energy": -5.125
+ },
+ {
+  "receptor": "fad_nadh",
+  "ligand": "coq0",
+  "seed": 3,
+  "top1_energy": -5.92,
+  "top1_rmsd": 3.55,
+  "best_rmsd": 2.55,
+  "n_poses": 9,
+  "first_native_rank": null,
+  "native_energy": null
+ },
+ {
+  "receptor": "fad_nadh",
+  "ligand": "coq2",
+  "seed": 1,
+  "top1_energy": -6.811,
+  "top1_rmsd": 6.1,
+  "best_rmsd": 4.27,
+  "n_poses": 9,
+  "first_native_rank": null,
+  "native_energy": null
+ },
+ {
+  "receptor": "fad_nadh",
+  "ligand": "coq2",
+  "seed": 2,
+  "top1_energy": -6.802,
+  "top1_rmsd": 6.08,
+  "best_rmsd": 4.56,
+  "n_poses": 9,
+  "first_native_rank": null,
+  "native_energy": null
+ },
+ {
+  "receptor": "fad_nadh",
+  "ligand": "coq2",
+  "seed": 3,
+  "top1_energy": -6.767,
+  "top1_rmsd": 4.61,
+  "best_rmsd": 4.61,
+  "n_poses": 9,
+  "first_native_rank": null,
+  "native_energy": null
+ }
+]

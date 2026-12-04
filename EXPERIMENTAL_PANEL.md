@@ -1,6 +1,6 @@
 # NDH-2 Point-Mutation Panel — Recommended Experiment
 
-**Date: 2026-08-15**  ·  **12 constructs**
+**Date: 2026-08-15** (revised 2026-09-16)  ·  **13 constructs (+3 optional Tier 4)**
 **Background: parent NDH-2 from *Lactobacillus plantarum* (636 aa), `parent_info/parent_enzyme.fasta`**
 
 Site-directed mutagenesis of the parent, not synthesis of novel proteins. Every
@@ -81,16 +81,62 @@ rather than stability.
 **Do not omit these.** They calibrate the assay and bound where computation fails.
 
 These are **not** MSA candidates. The parent already carries the family-optimal
-residue at both positions (E174: Glu in **98%** of homologs; G167: Gly in
-**100%**), so there is nothing to improve. They are chosen from the 29 positions
-conserved across all four verified enzymes, for known mechanistic role, and are
-expected to **break** the enzyme.
+residue at these positions (E174: Glu in **98%** of homologs; G167: Gly in
+**100%**), so there is nothing to improve. E174A and G167A are drawn from the 29
+positions conserved across all four verified enzymes, for known mechanistic role;
+H140A was promoted here from Tier 4 after both orthogonal scorers contradicted its
+neutral assignment. All three are expected to **break** the enzyme.
 
 | Mutation | Expectation | Why |
 |---|---|---|
 | **E174A** | abolish or strongly reduce | conserved Glu at the flavin face; the *only* mutation the structural readout detected (NADH displaced +3.42 Å) |
 | **G167A** | abolish or strongly reduce | first Gly of the `GSGFTG` Rossmann motif. **The computation predicts no effect at all**, so this measures the blind spot directly |
+| **H140A** | abolish or strongly reduce — via **stability**, not catalysis | added 2026-09-16; see below |
 | **wild-type parent** | full activity | reference |
+
+### H140A — a prospective test, not a retrospective one
+
+E174A and G167A were selected *because their mechanism was already known*. They
+confirm that the scorers reproduce textbook biochemistry, which is reassuring but
+not surprising.
+
+`H140A` is different, and it is the only construct of its kind in the panel. It
+was flagged by ESM-2 (−9.58) and DCA (−7.39) with **no mechanistic prior at all**
+— it entered the panel as a Tier 4 *neutral* control and both methods contradicted
+that assignment. Only afterwards did the structure supply an explanation
+(`variant_scoring/residue_environment.py`):
+
+  * 15.8 Å from FAD and 17.9 Å from NADH — **not an active-site residue**;
+  * exposed (burial 16 against a median of 18), so not a packed-core residue;
+  * but the imidazole makes a tight **2.62 Å hydrogen bond to Thr257 OG1**, plus
+    a 3.25 Å contact to the Tyr256 backbone and aromatic packing against Phe126.
+
+Residues 140 and 256/257 are 116 apart in sequence and in contact in space:
+H140 is a long-range staple. H140A is therefore predicted to destabilise the
+fold rather than to disable chemistry.
+
+That makes it the sharpest available test of the scorers, because the prediction
+came first and the mechanism second.
+
+### The three lethal controls give three different signatures
+
+Only meaningful if activity is normalised to enzyme abundance (see the whole-cell
+section below). The point of including H140A is that it should fail *differently*:
+
+| Construct | Abundance | Activity per enzyme | Diagnosis |
+|---|---|---|---|
+| E174A, G167A | normal | **~zero** | catalytic defect |
+| **H140A** | **reduced** | ~normal | **stability/folding defect** |
+| E242A, V185A, T94A | normal | normal | nothing happened |
+
+If all three lethals look identical, the assay is reporting "broken or not" and
+cannot separate stability from catalysis — which matters directly for Tier 1,
+where consensus mutations are expected to act on expression rather than turnover.
+So this construct also validates the normalisation scheme itself.
+
+If H140A comes back fully active, the destabilisation is either predicted wrongly
+or too mild to matter in vivo; either way that bounds how far ESM-2 and DCA can be
+trusted away from the active site.
 
 ### Why alanine specifically
 
@@ -121,14 +167,37 @@ Confirm the readout is not simply responding to "a mutation happened".
    10 Å of Cβ in the parent structure), so the substitution is not destabilising
    a packed core.
 
-| Mutation | Consensus freq | Entropy | Burial | Homologs |
-|---|---|---|---|---|
-| **H140A** | H at 57% | 0.489 | 17 | 9,000+ |
-| **V185A** | V at **12%** | **0.879** | 18 | 9,845 |
-| **T94A** | T at 17% | 0.854 | 18 | 9,838 |
+5. **Flat on every orthogonal scorer** — added 2026-09-16. A control must be
+   predicted to do *nothing*; near-zero on each method, not merely
+   non-favourable. See §"Cross-method scoring" below.
+
+| Mutation | Consensus freq | Entropy | Burial | Homologs | ESM-2 | DCA dE |
+|---|---|---|---|---|---|---|
+| **E242A** | E at **24%** | 0.713 | **11** | 9,672 | **+0.47** | **−1.01** |
+| **V185A** | V at **12%** | **0.879** | 18 | 9,845 | −0.55 | −4.12 |
+| **T94A** | T at 17% | 0.854 | 17 | 9,838 | −2.41 | −3.11 |
 
 `V185A` and `T94A` sit at the least constrained positions in the protein —
-evolution has left them essentially free.
+evolution has left them essentially free. `E242A` is the flattest of 17
+candidates screened, by a factor of two.
+
+**`H140A` was moved to Tier 3 on 2026-09-16.** Both orthogonal scorers call it severely
+deleterious — ESM-2 **−9.58**, DCA **−8.27** — i.e. comparable to `E174A`, a
+mutation *designed* to abolish activity, and the verdict is stable across every
+regularisation setting tested. Re-checked against the criteria above it never
+qualified: His at **57%** consensus with entropy **0.489**, against a candidate
+pool spanning 0.700–0.879. Criterion 3 asks for low consensus and high entropy;
+H140A is the most constrained position of the three and was admitted in error.
+
+A negative control that silences the enzyme is worse than having none: it makes
+a working assay look non-specific, and would have been read as "mutagenesis is
+introducing an artifact" (see the reading table at the end of this document). It
+is retained in the panel, but as a Tier 3 construct expected to fail — and, being
+the one prediction made with no mechanistic prior, it is the sharpest test of the
+scorers in the whole panel. See "H140A — a prospective test" under Tier 3.
+
+Selection is reproducible via `variant_scoring/pick_negative_control.py`, which
+also implements the burial definition quoted above rather than leaving it ad hoc.
 
 **Replaced from an earlier draft:** `K250A` and `L300A` were dropped. At both,
 the parent is **not** the consensus (family prefers Gly at 69% and Val at 45%
@@ -256,13 +325,14 @@ mis-localisation.
 
 ---
 
-## Final panel — 12 constructs
+## Final panel — 13 constructs (+3 optional Tier 4)
 
 | # | Construct | Tier | Expectation | Basis |
 |---|---|---|---|---|
 | 1 | **wild-type parent** | control | full activity — the ceiling | reference |
 | 2 | **E174A** | control | **at/near background** | Glu conserved in 98% of homologs; flavin face |
 | 3 | **G167A** | control | **at/near background** | Gly conserved in **100%**; Rossmann motif |
+| 3b | **H140A** | control | **at/near background, via stability** | flagged by ESM-2/DCA with no prior; 2.62 Å staple to Thr257, 16 Å from any ligand |
 | 4 | **A354G** | consensus | possible gain, likely stability/expression | 95% of 8,071 homologs; designs 88%; crystals GGG |
 | 5 | **I209L** | consensus | possible gain | 83%; designs 93%; crystals LLL |
 | 6 | **G148A** | consensus | possible gain | 81%; designs 99% |
@@ -273,14 +343,56 @@ mis-localisation.
 | 11 | **D357V** | catalytic | activity change either direction | 57%; parent residue in 0.5% of family |
 | 12 | **V356M** | catalytic | activity change either direction | 62%; contacts ligand |
 
-Optional Tier 4 negatives: **H140A, V185A, T94A** — expect all three to be
-indistinguishable from wild-type.
+Optional Tier 4 negatives: **E242A, V185A, T94A** — expect all three to be
+indistinguishable from wild-type. (`H140A` was in this slot until 2026-09-16;
+see Tier 4 above for why it was removed.)
+
+### Cross-method scoring — added 2026-09-16
+
+Every mutation above was re-scored by two methods independent of the MSA
+consensus statistic that selected them, neither of which needs a predicted
+structure, so none of D1–D6 applies:
+
+| Method | What it sees | Blind to |
+|---|---|---|
+| consensus frequency | site-wise evolutionary preference | sequence context |
+| **ESM-2 3B** zero-shot | whole-sequence context; externally benchmarked | explicit structure |
+| **mean-field DCA** | pairwise couplings, scored in the parent's own background | folding thermodynamics |
+
+Verdicts below are **sign-stable across regularisation** (shrinkage 0.5–10).
+Five mutations flip sign with that setting and their DCA column is reported as
+*abstains* rather than as evidence — a score that depends on a tuning parameter
+is not a result.
+
+| Verdict | Mutations |
+|---|---|
+| **All three methods favour** | **A354G, D357V, V356M, G333N** |
+| Consensus + ESM-2 favour; DCA abstains | I209L, G148A, M224L |
+| Consensus vs ESM-2 conflict | T19A, S108A |
+| Both methods oppose — as intended | E174A ✓, G167A ✓, H140A (stability) |
+| Reassigned | H140A moved from Tier 4 to Tier 3; E242A took the Tier 4 slot |
+
+Two results matter most:
+
+* **G167A is scored the most deleterious mutation in the panel by both methods**
+  (ESM-2 −11.15, DCA −10.95). The structural readout put it at −0.01 Å, i.e.
+  invisible. The blind spot that invalidated Tiers 6–7 is covered by these.
+* **`G333N` is corroborated.** It was included on MSA evidence alone, against
+  the designs. Two further independent methods now favour it.
+
+Neither method predicts activity. Both report evolutionary plausibility, and
+both are far better at detecting damage than improvement. Read the top four as
+*safe to try*, not as *will be faster*.
+
+Code: `variant_scoring/` — `esm2_zero_shot.py`, `dca_epistasis.py`,
+`merge_scores.py`, `pick_negative_control.py`. Combined table:
+`variant_scoring/combined_scores.csv`.
 
 ### How to read the panel
 
 ```
-Tier 3 controls (E174A, G167A)  ->  background floor      expect: dead
-Tier 4 controls (H140A, V185A, T94A)  ->  procedural noise   expect: = wild-type
+Tier 3 controls (E174A, G167A, H140A)  ->  background floor   expect: dead
+Tier 4 controls (E242A, V185A, T94A)  ->  procedural noise   expect: = wild-type
                         |
         the window between them is the dynamic range
                         |

@@ -1,0 +1,45 @@
+
+BOLTZ per model: name seed ligand_iptm complex_plddt C4N->N5(A)
+  wt      11  0.954  0.918  3.11
+  wt      22  0.960  0.919  3.05
+  wt      33  0.957  0.918  3.10
+  block1  11  0.955  0.919  3.11
+  block1  22  0.960  0.924  3.07
+  block1  33  0.955  0.921  3.16
+  ligand_iptm    WT 0.957+/-0.003  block1 0.957+/-0.003  delta -0.001
+  complex_plddt  WT 0.918+/-0.001  block1 0.921+/-0.002  delta +0.003
+  C4->N5 A       WT 3.089+/-0.027  block1 3.112+/-0.037  delta +0.023
+
+BOLTZ structural difference (A): WT-vs-WT (noise floor) vs WT-vs-block1
+  ca_rmsd_all                noise 0.49 (max 0.59)   WT-vs-block1 0.45 (range 0.25-0.66)
+  ca_rmsd_median_resid       noise 0.40 (max 0.47)   WT-vs-block1 0.35 (range 0.15-0.54)
+  ca_rmsd_block_region       noise 0.50 (max 0.60)   WT-vs-block1 0.48 (range 0.30-0.65)
+  ca_rmsd_pocket             noise 0.41 (max 0.46)   WT-vs-block1 0.40 (range 0.24-0.60)
+  mean_disp_sites            noise 0.36 (max 0.37)   WT-vs-block1 0.57 (range 0.43-0.72)
+  FAD_rmsd_after_prot_fit    noise 0.41 (max 0.48)   WT-vs-block1 0.34 (range 0.10-0.52)
+  NADH_rmsd_after_prot_fit   noise 0.67 (max 0.77)   WT-vs-block1 0.71 (range 0.21-0.90)
+
+  per-site CA displacement WT vs block1 (A, mean over 9 seed pairs) | noise floor:
+    209: 0.63 | 0.46
+    216: 0.41 | 0.36
+    224: 0.20 | 0.24
+    250: 0.61 | 0.65
+    286: 0.51 | 0.42
+    325: 0.33 | 0.17
+    331: 0.49 | 0.26
+    333: 0.45 | 0.38
+    354: 1.53 | 0.26
+  pLDDT at substituted sites (WT -> block1, Boltz mean over seeds):
+    209: 93.7 -> 93.5
+    216: 93.8 -> 93.6
+    224: 96.9 -> 97.5
+    250: 94.0 -> 90.9
+    286: 95.8 -> 95.5
+    325: 94.6 -> 96.0
+    331: 97.6 -> 97.6
+    333: 97.0 -> 95.3
+    354: 82.5 -> 84.4
+
+ESMFOLD v1 (apo): CA RMSD all 0.55  median per-res 0.23  block-region RMSD 0.47  mean site disp 0.56
+  mean pLDDT WT 94.5  block1 94.4 | block region 200-361: WT 97.1 block1 96.5
+  pLDDT at sites WT->block1: 209:97->98, 216:98->98, 224:99->99, 250:99->98, 286:98->98, 325:96->97, 331:99->98, 333:99->97, 354:93->94
