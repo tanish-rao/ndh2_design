@@ -299,9 +299,9 @@ decision.
 `tier6_msa/`, `tier7_msa/` — including `recommendations_top_positions.txt`, the
 source of the 46M/56R/25H/61H/48E/63Q hotspots
 
-**Narrative documents:** `NDH2_PROJECT_META_SUMMARY.md`,
-`TIER6_ANALYSIS_SUMMARY.md`, `TIER7_FINAL_RESULTS.md`,
-`PARENT_VS_CANDIDATES_SUMMARY.md`, `HOMOLOG_*.md`
+**Narrative documents:** `docs/archive/NDH2_PROJECT_META_SUMMARY.md`,
+`docs/archive/TIER6_ANALYSIS_SUMMARY.md`, `docs/archive/TIER7_FINAL_RESULTS.md`,
+`docs/archive/PARENT_VS_CANDIDATES_SUMMARY.md`, `docs/archive/HOMOLOG_*.md`
 
 > The headline claim that `ndh2_10k_generated_1023` beats the parent and all
 > natural homologs compares two blind-docked values computed on wrong folds, with

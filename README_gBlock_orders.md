@@ -78,7 +78,7 @@ CAATTGGTCGAAGCAGCGCCGACTATTCTTAACATGCTCAACCGGACGCTAGCCGGTAAGGCCGCTAAGTACCTGGAAAA
 CAATTGGTCGAAGCAGCGCCGACTATTATTAACATGCTCAACCGGACGCAAGCCGGTAAGGCCGCTAAGTACATGGAAAAACATGGTGTCAAAATCATGACGAACTCCATGATTACCGAAGTCTGTGAAGACCATGTTAACTTAAAAGGCAAGGATCCAATTCCAACCTACACGTTAATCTGGACAGCCGGTGTTCGTGCTAATAGTATCGTTAAAAAGTTCGGCATTGAAACTAACCCCCGCGGTGGTCGCTTGATGGCCAATGAATTCATGCAAGCTAAGGATTGTAACAATATCTTCTTAGCCGGTGATTCAACCAGCTACCAAGAACCTGACCAACCACGGCCAGTCCCACAAATCGTTCAAGGGGCTGAAGAAACCGCAGCTAAGGCCGTCGAAGGTATTATTAAGAACGTTGACCAGACTGACGTTACGATCAAGCCATTTAAGGGCGCTTATCAAGCATCCGTCGACTCAATTGGTTCC
 ```
 
-(Also saved as `ndh2_consensus_block1.fasta` in this folder.)
+(Also saved as `gblock_analysis/sequences/ndh2_consensus_block1.fasta` in this folder.)
 
 ### Pre-order checklist
 
@@ -170,7 +170,7 @@ no homopolymers >=6. (A GGGG run exists in the parent too.)
 | **R2_D** | I209L only | 1 | 46.9% | closest of the 9 sites to the cofactors (5.7 A) |
 | **R2_E** | N210P, S235T, I269L, A301V | 5 | 47.1% | NADH/FAD-contact residues (frozen in Block 1); activity-side test. Added 2026-12-02 |
 
-Sequences: `ndh2_round2_blocks.fasta` (FASTA with all four) and below.
+Sequences: `gblock_analysis/sequences/ndh2_round2_blocks.fasta` (FASTA with all four) and below.
 
 **How the results combine (all vs WT, built the same way):**
 - Block 1 vs WT: does the stack help at all?

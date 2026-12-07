@@ -168,8 +168,7 @@ quinone_calibration_4G73/results/vina/*.sdf
 !gblock_analysis/results/overlay/*
 !quinone_calibration_4G73/scripts/*.sbatch
 !quinone_calibration_4G73/inputs/*
-!ndh2_consensus_block1.fasta
-!ndh2_round2_blocks.fasta
+!gblock_analysis/sequences/*.fasta
 !quinone_calibration_4G73/results/*.json
 !quinone_calibration_4G73/results/vina/summary.json
 

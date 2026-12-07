@@ -29,7 +29,7 @@ cd /resnick/groups/shapirolab/trao2/ndh2_design
 
 # Generate 10,000 sequences
 echo "Starting generation..."
-python -u generate_ndh2_sequences.py \
+python -u scripts/generation/generate_ndh2_sequences.py \
     --num_sequences 10000 \
     --output ndh2_generated_10k.fasta \
     --temperature 1.0 \

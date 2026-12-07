@@ -20,6 +20,22 @@ wet-lab-first plan built on the one signal that passed its controls, an MSA cons
 
 The pipeline description below is the earlier design-by-filtering approach, kept for the record.
 
+## Repository layout
+
+```
+README.md, WHICH_FILES_ARE_VALID.md   start here
+README_gBlock_orders.md               living gBlock order log
+EXPERIMENTAL_PANEL.md                 single-site mutation panel
+docs/                                 index, how-to guides, archive (pre-audit notes, bannered)
+scripts/                              generation/, training_data/, analysis/, structure_docking/
+tests/                                smoke tests
+gblock_analysis/  quinone_calibration_4G73/  primer_design/     current wet-lab-first work
+acquire_homologs/ filters/ filter_outputs/ genslm/ parent_info/ train_model/   earlier pipeline stages
+```
+
+Scripts expect to be run from the repository root, e.g. `python scripts/generation/generate_ndh2_sequences.py`.
+See [docs/README.md](docs/README.md) for the full index.
+
 This repository contains an end-to-end pipeline for curating NDH-2 homologs, training a sequence language model, generating candidate sequences focused on the catalytic domain, and filtering candidates through a multi-tier screening workflow to identify high-confidence, diverse designs suitable for downstream analysis and fine-tuning.
 
 ## Pipeline at a Glance
